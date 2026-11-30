@@ -294,16 +294,19 @@ if "$sqpg" plan badid --template template.android.cpp --kit kit.opengl \
     fail "an invalid java package was accepted"
 fi
 
-step "squared-tui: both templates, with their package, generate, build and test"
-# The package is named: sqpg adds none unasked (D-080). Without it the
-# template warns, and the workspace's build says what to run.
-"$sqpg" plan tuibare --template template.sq_tui.cpp 2>&1 >/dev/null \
-    | grep -q "written against package package.squared-tui" \
-    || fail "template.sq_tui.cpp did not warn about its package"
+step "squared-tui: both templates, their package added for them, generate, build and test"
+# The package is not named: the default workflow adds it, and says so
+# (D-082); named, it is not added twice.
+"$sqpg" plan tuibare --template template.sq_tui.cpp 2>&1 \
+    | grep -q "adding package.squared-tui, which template.sq_tui.cpp is written against" \
+    || fail "template.sq_tui.cpp's package was not added"
+if "$sqpg" plan tuinamed --template template.sq_tui.cpp --package package.squared-tui 2>&1 | grep -q "adding"; then
+    fail "a named package was added again"
+fi
 squared_core=$root/resources/.squared/packages/package.squared-core/tree/squared
 for pair in template.sq_tui.cpp:walker template.sq_tui.cpp.edu:learner; do
     t=${pair%%:*} n=${pair#*:}
-    "$sqpg" new "$n" --template "$t" --package package.squared-tui >/dev/null || fail "generate $t"
+    "$sqpg" new "$n" --template "$t" >/dev/null || fail "generate $t"
     for required in build.lua sq/build/template.lua sq/build/package_squared_tui.lua \
             sq_pkg/squared_tui/module.cppm sq_app/src/main.cpp; do
         [ -f "$n/$required" ] || fail "$t: $required was not generated"

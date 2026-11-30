@@ -576,7 +576,8 @@ sync with the metadata that is already the journal).
 ---
 
 ## D-080 — Template `requires.packages` is advisory, never auto-injected
-**[[3.5 Packages]]** · [[2.7.9 Conformance]]
+**[[3.5 Packages]]** · [[2.7.9 Conformance]] · *Superseded by D-082 for the
+default workflow; the engine still injects nothing.*
 
 A template's `requires.packages` is a warning source, not an injection rule.
 Generating a template with a package requirement the workflow did not request
@@ -586,6 +587,26 @@ template declares `package.squared-core` in `requires.packages`.
 Rejected: auto-injecting the package (a parameter the user did not ask for
 turns up in their project unannounced); refusing to generate (turns a
 rendering-less android build from a wanted state into an error).
+
+---
+
+## D-082 — The default workflow adds required packages, and says so
+**[[3.5 Packages]]** · [[2.7.6 Package resolution]] · *Supersedes D-080 for
+the default workflow (decided 2026-11-30, the user).*
+
+A template's or a kit's `requires.packages` names what it is written
+against: template.sq_tui.cpp cannot build without package.squared-tui. The
+default workflow (workflow.sqpg.default) now adds each one the request did
+not name, after the request's own, and prints a line for each:
+`sqpg: adding package.squared-tui, which template.sq_tui.cpp is written
+against`. D-080's objection was a package turning up unannounced; announced,
+and listed in the workspace's README (the new `{{package_list}}` built-in),
+it is what the user asked for.
+
+The engine still injects nothing (2.7.6: selection is the workflow's): it
+reports what a template or kit requires (`template.resolve` and
+`kit.resolve` give `requires_packages`), and keeps warning when a request
+leaves one out, for a workflow that chooses not to add it.
 
 ---
 

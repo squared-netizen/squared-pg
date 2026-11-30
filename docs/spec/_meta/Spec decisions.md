@@ -347,7 +347,7 @@ the request, then the workflow's values.
 
 Built-ins: `project_name`, `namespace`, `working_directory`,
 `generator_version`, `template_id`, `template_version`, `framework_version`,
-`kit_list`. Every one derives from the request or the engine — never from the
+`kit_list`, `package_list`. Every one derives from the request or the engine — never from the
 environment or the clock, because §2.7.13 requires byte-identical output from
 equivalent inputs.
 

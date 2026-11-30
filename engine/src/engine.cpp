@@ -247,9 +247,11 @@ Result<ResolvedSet> Engine::Impl::resolve_set(const Value& config, std::vector<D
     // satisfy itself.
     std::vector<std::string> kit_ids;
     for (const ResolvedResource& kit : set.kits) kit_ids.push_back(kit.id().str());
+    std::vector<std::string> package_ids;
+    for (const ResolvedResource& package : set.packages) package_ids.push_back(package.id().str());
     const Value parameters = detail::effective_parameters(
         set.project_template, config, TemplateService::working_directory(set.project_template),
-        this->config.engine_version, kit_ids);
+        this->config.engine_version, kit_ids, package_ids);
     if (auto valid = validation.validate_parameters(set.project_template, parameters); !valid) {
         return Unexpected{valid.error()};
     }
@@ -431,6 +433,19 @@ void Engine::Impl::register_operations() {
                 }
                 if (!resolved->integration_areas.empty()) {
                     data.set("integration_areas", Value::strings(resolved->integration_areas));
+                }
+                // What it is written against: the packages a workflow adds
+                // with it (D-082), from its manifest's requires.packages.
+                if (kind == ResourceKind::project_template || kind == ResourceKind::kit) {
+                    std::vector<std::string> required;
+                    const Value declared =
+                        detail::manifest_extension(resolved->cartridge->manifest(), "requires.packages");
+                    if (const Array* list = declared.as_array()) {
+                        for (const Value& item : *list) {
+                            if (auto s = item.as_string()) required.emplace_back(*s);
+                        }
+                    }
+                    data.set("requires_packages", Value::strings(required));
                 }
                 return with_diagnostics(OperationResult::ok(std::move(data)), diagnostics);
             });
