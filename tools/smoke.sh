@@ -319,5 +319,6 @@ for pair in template.sq_tui.cpp:walker template.sq_tui.cpp.edu:learner; do
     ( cd "$n" && "$sqmake" test >test.log 2>&1 ) || { tail -20 "$n/test.log" >&2; fail "test $t"; }
 done
 grep -q "board: all assertions passed" walker/test.log || fail "template.sq_tui.cpp's board test did not run"
+grep -q "Packages: package.squared-tui" walker/README.md || fail "the workspace README does not list its package"
 
 printf '\nsmoke: all checks passed\n'
