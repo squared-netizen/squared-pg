@@ -95,7 +95,8 @@ namespace detail {
 
 Value effective_parameters(const ResolvedResource& project_template, const Value& config,
                            std::string_view working_directory, const Version& engine_version,
-                           const std::vector<std::string>& kit_ids) {
+                           const std::vector<std::string>& kit_ids,
+                           const std::vector<std::string>& package_ids) {
     Value parameters;
     if (const Value* supplied = config.find("parameters"); supplied != nullptr && supplied->is_object()) {
         parameters = *supplied;
@@ -127,6 +128,12 @@ Value effective_parameters(const ResolvedResource& project_template, const Value
         joined += kit_ids[i];
     }
     put_if_absent("kit_list", joined.empty() ? std::string{"none"} : joined);
+    std::string packages;
+    for (std::size_t i = 0; i < package_ids.size(); ++i) {
+        if (i > 0) packages += ", ";
+        packages += package_ids[i];
+    }
+    put_if_absent("package_list", packages.empty() ? std::string{"none"} : packages);
 
     // Declared defaults come *after* the built-ins, so that a template may
     // write `"default_from": "project_name"` and have it resolve. The order
@@ -168,8 +175,11 @@ Result<GenerationPlan> ProjectService::build_plan(const ResolvedSet& set, const 
 
     std::vector<std::string> kit_ids;
     for (const ResolvedResource& kit : set.kits) kit_ids.push_back(kit.id().str());
+    std::vector<std::string> package_ids;
+    for (const ResolvedResource& package : set.packages) package_ids.push_back(package.id().str());
     const Value parameters = detail::effective_parameters(set.project_template, config,
-                                                          plan.working_directory, engine_version, kit_ids);
+                                                          plan.working_directory, engine_version, kit_ids,
+                                                          package_ids);
     plan.parameters = parameters;
     // Roles: square's section of the template's manifest names them; with
     // none, the working directory is the app.

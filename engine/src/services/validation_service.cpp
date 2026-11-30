@@ -302,7 +302,8 @@ Result<void> ValidationService::cross_validate(const ResolvedSet& set, const Val
     // --- required packages -------------------------------------------------
     //
     // §2.7.6: a package required by a resolved kit is surfaced to Lua, never
-    // injected silently. Reporting it as a diagnostic is exactly that. D-080
+    // injected silently. Reporting it as a diagnostic is exactly that (the
+    // default workflow adds them itself, announced: D-082). D-080
     // extends the same advisory reading to a template's `requires.packages`:
     // the template may be built around a package, but selection is the
     // workflow's, and a workflow that leaves it out is told rather than

@@ -165,6 +165,53 @@ local function build_config(name)
   return config
 end
 
+--- Add the packages the template and kits are written against (D-082).
+--
+-- A template or kit names them in its manifest's requires.packages, and the
+-- engine reports them (template.resolve, kit.resolve: requires_packages). The
+-- engine adds none itself (2.7.6: selection is the workflow's); this workflow
+-- adds each one the request did not name, after the request's own, and says
+-- so. The workspace's README lists them ({{package_list}}).
+local function add_required_packages(config)
+  local packages = {}
+  local named = {}
+  for _, id in ipairs(config.packages or {}) do
+    packages[#packages + 1] = id
+    named[(id:gsub("@.*$", ""))] = true
+  end
+  local sources = { { operation = "template.resolve", id = config.template } }
+  for _, kit in ipairs(config.kits or {}) do
+    sources[#sources + 1] = { operation = "kit.resolve", id = kit }
+  end
+  local added = {}
+  for _, source in ipairs(sources) do
+    local result = call(source.operation, {
+      id = source.id,
+      platforms = config.platforms,
+      framework = config.framework,
+      ["template"] = config.template,
+    })
+    if result == nil then
+      return nil
+    end
+    for _, required in ipairs(result.data.requires_packages or {}) do
+      local bare = required:gsub("@.*$", "")
+      if not named[bare] then
+        named[bare] = true
+        packages[#packages + 1] = required
+        added[#added + 1] = { package = required, by = result.data.id or source.id }
+      end
+    end
+  end
+  config.packages = packages
+  if not json_output then
+    for _, a in ipairs(added) do
+      report.out(("sqpg: adding %s, which %s is written against"):format(a.package, a.by))
+    end
+  end
+  return config
+end
+
 local commands = {}
 
 function commands.describe()
@@ -269,6 +316,9 @@ function commands.plan()
   if config == nil then
     return 2
   end
+  if add_required_packages(config) == nil then
+    return 1
+  end
 
   local result = call("project.plan", config)
   if result == nil then
@@ -291,6 +341,9 @@ function commands.new()
   local config = build_config(name)
   if config == nil then
     return 2
+  end
+  if add_required_packages(config) == nil then
+    return 1
   end
 
   -- Plan before generating. The engine would resolve again inside

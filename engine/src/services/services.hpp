@@ -514,7 +514,8 @@ inline constexpr std::string_view kConsumerId = "squared_pg";
 [[nodiscard]] Value effective_parameters(const ResolvedResource& project_template, const Value& config,
                                          std::string_view working_directory,
                                          const Version& engine_version,
-                                         const std::vector<std::string>& kit_ids);
+                                         const std::vector<std::string>& kit_ids,
+                                         const std::vector<std::string>& package_ids = {});
 
 /// Whether the payload looks like text that may be substituted. A NUL byte in
 /// the first few kilobytes means binary; substitution into a PNG would corrupt

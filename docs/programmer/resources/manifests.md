@@ -141,3 +141,4 @@ initialisation is untouched.
 | `template_id`, `template_version` | resolved template |
 | `framework_version` | requested framework version |
 | `kit_list` | applied kits, comma-separated, or `none` |
+| `package_list` | the packages in the workspace, comma-separated, or `none`: the requested ones and those the template and kits require, which the default workflow adds (D-082) |
