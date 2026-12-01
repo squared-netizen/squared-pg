@@ -424,8 +424,19 @@ void write_synthetic_package(const std::filesystem::path& packages_root, const s
     std::ofstream(location / "SQ-INF" / "manifest.json") << manifest;
 }
 
+/// The version squared-core's package says it is, in the resources the
+/// tests read: it moves with SQUARED_VERSION, so the tests do not pin it.
+std::string squared_core_version() {
+    const Value manifest =
+        read_json(std::filesystem::path(kSource) / "resources" / "packages" / "package.squared-core" /
+                  "SQ-INF" / "manifest.json");
+    return std::string{manifest.string_or("version", "")};
+}
+
 void package_materializes() {
     Scratch scratch("package");
+    const std::string core = squared_core_version();
+    CHECK(!core.empty());
     auto    engine = ready_engine();
     const auto target = scratch.child("demo");
 
@@ -440,7 +451,7 @@ void package_materializes() {
     CHECK(pkgs != nullptr && pkgs->size() == 1);
     if (pkgs != nullptr && pkgs->size() == 1) {
         CHECK_EQ(std::string{(*pkgs)[0].string_or("id", "")}, "package.squared-core");
-        CHECK_EQ(std::string{(*pkgs)[0].string_or("version", "")}, "1.3.0");
+        CHECK_EQ(std::string{(*pkgs)[0].string_or("version", "")}, core);
     }
 
     // DISABLED 2026-11-18 (docs/todo.md, "Stale test: package payload path"):
@@ -509,7 +520,7 @@ void package_materializes() {
         CHECK(packages != nullptr && packages->size() == 1);
         if (packages != nullptr && packages->size() == 1) {
             CHECK_EQ(std::string{(*packages)[0].as_string().value_or("")},
-                     "package.squared-core@1.3.0");
+                     "package.squared-core@" + core);
         }
     }
 
