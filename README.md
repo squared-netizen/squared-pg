@@ -72,6 +72,7 @@ for you, and sqpg says so (`sqpg: adding package.squared-tui, ...`):
 ```sh
 ./build/sqpg new walker --template template.sq_tui.cpp
 ./build/sqpg new learner --template template.sq_tui.cpp.edu
+./build/sqpg new modal --template template.tui_tool.cpp   # Allman, Core Guidelines, sqedit.peg
 cd walker && sqmake run      # the arrows or h j k l move the @, q quits
 ```
 
