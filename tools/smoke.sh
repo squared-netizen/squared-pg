@@ -294,7 +294,7 @@ if "$sqpg" plan badid --template template.android.cpp --kit kit.opengl \
     fail "an invalid java package was accepted"
 fi
 
-step "squared-tui: both templates, their package added for them, generate, build and test"
+step "squared-tui: its templates, their package added for them, generate, build and test"
 # The package is not named: the default workflow adds it, and says so
 # (D-082); named, it is not added twice.
 "$sqpg" plan tuibare --template template.sq_tui.cpp 2>&1 \
@@ -304,7 +304,7 @@ if "$sqpg" plan tuinamed --template template.sq_tui.cpp --package package.square
     fail "a named package was added again"
 fi
 squared_core=$root/resources/.squared/packages/package.squared-core/tree/squared
-for pair in template.sq_tui.cpp:walker template.sq_tui.cpp.edu:learner; do
+for pair in template.sq_tui.cpp:walker template.sq_tui.cpp.edu:learner template.tui_tool.cpp:modal; do
     t=${pair%%:*} n=${pair#*:}
     "$sqpg" new "$n" --template "$t" >/dev/null || fail "generate $t"
     for required in build.lua sq/build/template.lua sq/build/package_squared_tui.lua \
@@ -319,6 +319,7 @@ for pair in template.sq_tui.cpp:walker template.sq_tui.cpp.edu:learner; do
     ( cd "$n" && "$sqmake" test >test.log 2>&1 ) || { tail -20 "$n/test.log" >&2; fail "test $t"; }
 done
 grep -q "board: all assertions passed" walker/test.log || fail "template.sq_tui.cpp's board test did not run"
+grep -q "command_test: ok" modal/test.log || fail "template.tui_tool.cpp's tests did not run"
 grep -q "Packages: package.squared-tui" walker/README.md || fail "the workspace README does not list its package"
 
 printf '\nsmoke: all checks passed\n'
