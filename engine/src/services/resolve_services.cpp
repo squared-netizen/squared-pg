@@ -400,8 +400,11 @@ Result<ResolvedResource> KitService::resolve(const ResourceRef& ref, const Resol
             : std::nullopt;
 
     // §2.7.5: template compatibility is checked at resolution, before any
-    // mutation. An empty list means the kit declares no restriction.
-    if (!kit_compatible_templates.empty() && !context.template_id.empty()) {
+    // mutation. "any" in the list, or no list, means the kit declares no
+    // restriction (§2.9: "any" says so explicitly).
+    const bool any_template = std::find(kit_compatible_templates.begin(), kit_compatible_templates.end(),
+                                        "any") != kit_compatible_templates.end();
+    if (!kit_compatible_templates.empty() && !any_template && !context.template_id.empty()) {
         const bool compatible = std::find(kit_compatible_templates.begin(), kit_compatible_templates.end(),
                                           context.template_id.str()) != kit_compatible_templates.end();
         if (!compatible) {
