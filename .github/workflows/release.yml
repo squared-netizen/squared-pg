@@ -255,6 +255,8 @@ jobs:
 
       - uses: softprops/action-gh-release@v3
         with:
+          # The tag the version names: also when run by hand from a branch.
+          tag_name: v${{ needs.verify.outputs.version }}
           files: |
             dist/*.tar.gz
             dist/SHA256SUMS
