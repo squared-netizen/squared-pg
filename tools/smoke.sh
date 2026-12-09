@@ -58,13 +58,13 @@ step "generate with kit.terminal"
 "$sqpg" new hello --template template.terminal.cpp --kit kit.terminal || fail "generate"
 
 for required in build.lua sq/build/template.lua sq/build/kit_terminal.lua \
-                sq_app/src/main.cpp sq_app/src/app.cpp sq_app/include/app.hpp \
+                sq_app/src/main.cpp sq_app/src/app.cpp sq_app/src/app.hpp \
                 sq_kit/include/terminal/terminal.hpp SQ-INF/manifest.json SQ-INF/files.json; do
     [ -f "hello/$required" ] || fail "missing $required"
 done
 
 # kit.lua was not selected, so nothing it contributes may appear.
-[ ! -e hello/sq_lua ] || fail "sq_lua present without kit.lua"
+[ ! -e hello/sq_app/lua ] || fail "sq_app/lua present without kit.lua"
 [ ! -e hello/sq/build/kit_lua.lua ] || fail "kit_lua.lua present without kit.lua"
 # No make: nothing for it in a workspace.
 [ ! -e hello/Makefile ] && [ ! -e hello/mk ] || fail "make's files in a workspace"
@@ -102,7 +102,7 @@ fi
 
 step "generate with kit.lua as well"
 "$sqpg" new scripted --template template.terminal.cpp --kit kit.terminal --kit kit.lua || fail "generate scripted"
-[ -f scripted/sq_lua/main.lua ] || fail "kit.lua did not seed the script workspace"
+[ -f scripted/sq_app/lua/main.lua ] || fail "kit.lua did not seed the script workspace"
 [ -f scripted/sq/build/kit_lua.lua ] || fail "kit.lua did not contribute its build file"
 ( cd scripted && "$sqmake" ) || fail "scripted project does not build"
 
@@ -146,7 +146,7 @@ step "kit.termux generates and its JSON parser is correct"
 [ -f phone/sq_kit/include/termux/termux.hpp ] || fail "kit.termux header missing"
 [ -f phone/sq/build/kit_termux.lua ] || fail "kit.termux build file missing"
 
-rm -f phone/sq_app/src/app.cpp phone/sq_app/include/app.hpp
+rm -f phone/sq_app/src/app.cpp phone/sq_app/src/app.hpp
 cat > phone/sq_app/src/main.cpp <<'TERMUXTEST'
 #include <termux/termux.hpp>
 #include <cstdio>
