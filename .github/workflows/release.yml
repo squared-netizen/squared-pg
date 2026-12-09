@@ -114,6 +114,9 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
           CXX: ${{ runner.temp }}/llvm/clang++
           CC: ${{ runner.temp }}/llvm/clang
+          # The CLI tests make their workspaces under $TMPDIR (as the other
+          # jobs set it); unset, they land in the build's own folder and fail.
+          TMPDIR: ${{ runner.temp }}
         run: |
           # Unpacking somewhere unrelated and building proves the tarball is
           # self-contained -- that nothing was left behind in .gitignore and
