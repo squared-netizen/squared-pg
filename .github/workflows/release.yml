@@ -7,7 +7,7 @@
 #
 # Artifacts:
 #
-#   squared-pg-<version>-src.tar.gz          source, vendored deps included
+#   squared-pg-<version>-src.tar.gz          source, sqcart and squared's resources included
 #   squared-pg-<version>-<platform>.tar.gz   binary bundle, per platform
 #   SHA256SUMS
 #
@@ -84,17 +84,26 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: assemble the tree
+        run: ./tools/bootstrap.sh
+
       - name: archive
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           name="squared-pg-$VERSION"
-          mkdir -p dist
+          stage="$RUNNER_TEMP/stage/$name"
+          mkdir -p dist "$stage/sqcart" "$stage/resources"
           # git archive rather than tar: it honours .gitignore and export
           # rules, so a stray build directory or a scratch workspace cannot
-          # end up in a release.
-          git archive --format=tar --prefix="$name/" HEAD \
-            | gzip -9 > "dist/$name-src.tar.gz"
+          # end up in a release. Each component at its pin: this repository,
+          # sqcart/ (compiled in), and squared's templates, kits, packages
+          # and assets as real directories under resources/, not links.
+          git archive --format=tar HEAD | tar -x -C "$stage"
+          git -C sqcart archive --format=tar HEAD | tar -x -C "$stage/sqcart"
+          git -C resources/.squared archive --format=tar HEAD \
+                templates kits packages assets | tar -x -C "$stage/resources"
+          tar -C "$RUNNER_TEMP/stage" -cf - "$name" | gzip -9 > "dist/$name-src.tar.gz"
           ls -lh dist/
 
       - name: clang and libc++
@@ -172,7 +181,7 @@ jobs:
           # The layout sqpg looks for: the binary beside its resources, so the
           # upward walk finds them wherever the bundle is unpacked.
           cp build/sqpg "dist/$name/"
-          cp sqcart/v3/build/sqcart3 "dist/$name/sqcart"
+          cp build/sqcart3 "dist/$name/sqcart"
           cp -r resources lua "dist/$name/"
           cp LICENSE README.md BUILDING.md "dist/$name/"
           printf '%s\n' "$VERSION" > "dist/$name/VERSION"
