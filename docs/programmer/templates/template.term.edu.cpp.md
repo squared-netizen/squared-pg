@@ -60,7 +60,7 @@ warnings behave predictably.
 
 - Every `.cpp` **directly inside** `sq_app/src/` is compiled into one program.
   Subdirectories are not searched. Exactly one file may define `main`.
-- Headers go in `sq_app/include/` (already on the include path).
+- Headers go in `sq_app/src/` (already on the include path); modules (`.cppm`) in `sq_app/modules/`.
 - Only the C++ standard library is available, plus `kit.terminal`'s
   `#include <terminal/terminal.hpp>` if you added that kit. A kit's include
   path is added to the build for you.

@@ -186,7 +186,7 @@ void planning() {
     CHECK(header != nullptr);
     CHECK_EQ(std::string{header->string_or("origin", "")}, "kit.terminal");
 
-    const Value* lua_workspace = step_for(plan, "sq_lua/main.lua");
+    const Value* lua_workspace = step_for(plan, "sq_app/lua/main.lua");
     CHECK(lua_workspace != nullptr);
     CHECK_EQ(std::string{lua_workspace->string_or("ownership", "")}, "seeded");
 
@@ -238,7 +238,7 @@ void generation() {
     CHECK(!std::filesystem::exists(target / ".squared"));
 
     // kit.lua was not selected, so nothing it contributes may appear.
-    CHECK(!std::filesystem::exists(target / "sq_lua"));
+    CHECK(!std::filesystem::exists(target / "sq_app" / "lua"));
     CHECK(!std::filesystem::exists(target / "mk" / "kit_lua.mk"));
 
     // Substitution actually happened, and the placeholder is gone.

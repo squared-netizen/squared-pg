@@ -79,12 +79,12 @@ layer presents.
 
 ## Assets
 
-Put files in `sq_android/assets/`. They are packaged into the APK by `make apk`
+Put files in `sq_app/assets/`. They are packaged into the APK by `make apk`
 and opened by **bare name relative to that directory**:
 
 ```cpp
 sf::Texture texture;
-texture.loadFromFile("ui/panel.png");   // sq_android/assets/ui/panel.png
+texture.loadFromFile("ui/panel.png");   // sq_app/assets/ui/panel.png
 
 sf::Font font;
 font.openFromFile("font.ttf");
@@ -93,7 +93,7 @@ sf::Music music;
 music.openFromFile("tune.ogg");
 ```
 
-Subdirectories survive. Nothing outside `sq_android/assets/` reaches a running
+Subdirectories survive. Nothing outside `sq_app/assets/` reaches a running
 app.
 
 `make android-status` reports how many files were found. To see exactly what
