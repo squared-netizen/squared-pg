@@ -14,6 +14,10 @@ and, asked what the kit should be:
 > squareds platform facade, opengl and vulcan should be relatively
 > interchangable. two sqgame will need a highly optimized custom renderer.
 
+and:
+
+> If vulcan becomes unmanagable we will drop it.
+
 So the kit serves two goals: squared's platform facade audited until
 OpenGL and Vulkan can stand behind it in turn, and a way for sqgame to
 drive the GPU itself, for a renderer of its own.
@@ -134,6 +138,24 @@ layer, which Jesse ruled is not third-party (Dec 20), but it is his call.
 Priorities: RAM, a device and a swapchain of two or three images, nothing
 cached beyond them; speed, pre-rotation and frames in flight; ergonomics,
 one call to bring it up; extensibility, raw Vulkan handles exposed.
+
+## The way out
+
+Vulkan is dropped if it becomes unmanageable (Jesse). So the work comes
+in an order where stopping at any point leaves squared better, never
+half-moved:
+
+- Sprint 0 (the audit) and the facade's clean-up stand on their own: they
+  make the OpenGL path one bring-up behind `sq.graphics` whether or not
+  Vulkan follows.
+- The Vulkan backend is one folder (`graphics/src/vulkan/`), one value of
+  the `graphics` setting and one kit. Dropping it removes those and
+  nothing else: no `sq.graphics` interface exists only for Vulkan.
+- Checkpoints where we decide whether to go on: after Sprint 1 (do the
+  headers and clang's shaders work on the phone?), and after the backend
+  clears the screen and survives pause and rotation (how much code did it
+  take, and is it slower or larger than gles?). The numbers go in the
+  pull request.
 
 ## Questions for Jesse
 
