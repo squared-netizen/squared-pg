@@ -6,7 +6,7 @@ A minimal terminal workspace for learning to program: one program, a short
 `build.lua`, and the C++ standard library. It lives in squared's
 `templates/template.term.edu.cpp/`; its own `README.md` is what a learner reads.
 
-Use `template.terminal.cpp` instead for the `App` class and kit.terminal, and
+Use `template.terminal.cpp` instead for a program run by a table of commands, with kit.cli, and
 `template.sq_tui.cpp.edu` for a first screen drawn with squared-tui.
 
 ## Make one
@@ -14,7 +14,7 @@ Use `template.terminal.cpp` instead for the `App` class and kit.terminal, and
 ```sh
 sqpg new hello -t template.term.edu.cpp                    # just the program
 sqpg new hello -t template.term.edu.cpp -k kit.edu_cpp     # plus lessons in lessons/cpp/
-sqpg new hello -t template.term.edu.cpp -k kit.terminal    # plus print/input helpers
+sqpg new hello -t template.term.edu.cpp -k kit.cli         # plus words, commands and colour
 cd hello && sqmake run
 ```
 

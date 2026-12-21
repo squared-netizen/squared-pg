@@ -127,7 +127,7 @@ local result = engine.project.generate({
   name = name,
   output = "./" .. name,
   ["template"] = "template.terminal.cpp",
-  kits = { "kit.terminal" },
+  kits = { "kit.cli" },
 })
 
 if not result.ok then

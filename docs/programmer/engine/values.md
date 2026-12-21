@@ -16,7 +16,7 @@ A tagged union: `null`, `boolean`, `integer`, `number`, `string`, `array`,
 Value config = Value::object();
 config.set("name", "hello");
 config.set("count", std::int64_t{3});
-config.set("kits", Value::strings({"kit.terminal", "kit.lua"}));
+config.set("kits", Value::strings({"kit.cli", "kit.lua"}));
 
 std::string_view name = config.string_or("name", "");
 std::int64_t count    = config.int_or("count", 0);
@@ -82,7 +82,7 @@ checked, which a `std::string` with dots in it has not.
 
 ```text
 template.terminal.cpp
-kit.terminal@^0.1.0
+kit.cli@^0.1.0
 ```
 
 Segments are lowercase, start with a letter, and may contain digits, `_` and

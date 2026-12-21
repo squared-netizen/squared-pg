@@ -58,7 +58,7 @@ Other systems are not supported: squared is for Linux and Android.
 
 ```sh
 ./build/sqpg list
-./build/sqpg new hello --template template.terminal.cpp --kit kit.terminal
+./build/sqpg new hello --template template.terminal.cpp --kit kit.cli
 cd hello && sqmake run
 ```
 

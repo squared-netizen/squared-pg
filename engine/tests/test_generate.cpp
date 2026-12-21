@@ -68,7 +68,7 @@ Value request(const std::string& name, const std::string& output, bool with_lua)
     config.set("template", "template.terminal.cpp");
 
     Array kits;
-    kits.emplace_back("kit.terminal");
+    kits.emplace_back("kit.cli");
     if (with_lua) kits.emplace_back("kit.lua");
     config.set("kits", Value{std::move(kits)});
 
@@ -141,7 +141,7 @@ void resolution() {
     CHECK(missing.errors().front().diagnostics.find("available") != nullptr);
 
     Value unsatisfiable = Value::object();
-    unsatisfiable.set("id", "kit.terminal@^9.0.0");
+    unsatisfiable.set("id", "kit.cli@^9.0.0");
     const OperationResult too_new = engine->execute("kit.resolve", unsatisfiable);
     CHECK(!too_new.succeeded());
     CHECK_EQ(too_new.errors().front().code, "kit.version.unsatisfiable");
@@ -182,9 +182,9 @@ void planning() {
     }
 
     // Kit contributions are attributed to the kit, not to the template.
-    const Value* header = step_for(plan, "sq_kit/include/terminal/terminal.hpp");
+    const Value* header = step_for(plan, "sq_kit/cli/cli.cppm");
     CHECK(header != nullptr);
-    CHECK_EQ(std::string{header->string_or("origin", "")}, "kit.terminal");
+    CHECK_EQ(std::string{header->string_or("origin", "")}, "kit.cli");
 
     const Value* lua_workspace = step_for(plan, "sq_app/lua/main.lua");
     CHECK(lua_workspace != nullptr);
@@ -230,7 +230,7 @@ void generation() {
 
     CHECK(std::filesystem::exists(target / "build.lua"));
     CHECK(std::filesystem::exists(target / "sq_app" / "src" / "main.cpp"));
-    CHECK(std::filesystem::exists(target / "sq_kit" / "include" / "terminal" / "terminal.hpp"));
+    CHECK(std::filesystem::exists(target / "sq_kit" / "cli" / "cli.cppm"));
     CHECK(std::filesystem::exists(target / "SQ-INF" / "manifest.json"));
     CHECK(std::filesystem::exists(target / "SQ-INF" / "files.json"));
     // The workspace's only record is SQ-INF; .squared/ is square's, for a
@@ -242,9 +242,9 @@ void generation() {
     CHECK(!std::filesystem::exists(target / "mk" / "kit_lua.mk"));
 
     // Substitution actually happened, and the placeholder is gone.
-    const std::string main_cpp = read(target / "sq_app" / "src" / "main.cpp");
-    CHECK(main_cpp.find("hello::App") != std::string::npos);
-    CHECK(main_cpp.find("{{") == std::string::npos);
+    const std::string app_cppm = read(target / "sq_app" / "modules" / "app.cppm");
+    CHECK(app_cppm.find("\"hello\"") != std::string::npos);
+    CHECK(app_cppm.find("{{project_name}}") == std::string::npos);
 
 
     // Staging left nothing behind.
@@ -330,7 +330,7 @@ void determinism() {
 
     CHECK_EQ(read(first / "SQ-INF" / "manifest.json"), read(second / "SQ-INF" / "manifest.json"));
     CHECK_EQ(read(first / "SQ-INF" / "files.json"), read(second / "SQ-INF" / "files.json"));
-    CHECK_EQ(read(first / "sq_app" / "src" / "app.cpp"), read(second / "sq_app" / "src" / "app.cpp"));
+    CHECK_EQ(read(first / "sq_app" / "modules" / "app.cppm"), read(second / "sq_app" / "modules" / "app.cppm"));
     CHECK_EQ(read(first / "mk" / "squared_generated.mk"), read(second / "mk" / "squared_generated.mk"));
 
     (void)engine->shutdown();
@@ -343,7 +343,7 @@ void required_kit_is_enforced() {
     config.set("name", "hello");
     config.set("output", "/nonexistent/hello");
     config.set("template", "template.terminal.cpp");
-    config.set("kits", Value::array());  // template requires kit.terminal
+    config.set("kits", Value::array());  // template requires kit.cli
 
     const OperationResult result = engine->execute("project.plan", config);
     CHECK(!result.succeeded());

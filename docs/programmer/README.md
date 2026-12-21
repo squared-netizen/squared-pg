@@ -32,7 +32,7 @@ counterpart there.
 - [kit.edu_cpp](kits/kit.edu_cpp.md) — optional C++ lessons for that template
 
 ### Kits
-- [kit.terminal](kits/kit.terminal.md) — simple terminal utilities: console I/O, regex helpers, FileHandle
+- [kit.cli](kits/kit.cli.md) — a command line: words, commands, options, colour and clear codes
 
 ## Two-minute version
 
@@ -50,7 +50,7 @@ squared::pg::Value request = squared::pg::Value::object();
 request.set("name", "hello");
 request.set("output", "./hello");
 request.set("template", "template.terminal.cpp");
-request.set("kits", squared::pg::Value::strings({"kit.terminal"}));
+request.set("kits", squared::pg::Value::strings({"kit.cli"}));
 
 const auto result = engine->execute("project.generate", request);
 if (!result.succeeded()) { /* result.errors() tells you why */ }
@@ -65,7 +65,7 @@ local result = engine.project.generate({
   name = "hello",
   output = "./hello",
   ["template"] = "template.terminal.cpp",
-  kits = { "kit.terminal" },
+  kits = { "kit.cli" },
 })
 if not result.ok then print(result.error.code, result.error.message) end
 ```
@@ -73,7 +73,7 @@ if not result.ok then print(result.error.code, result.error.message) end
 And from a shell:
 
 ```sh
-sqpg new hello --template template.terminal.cpp --kit kit.terminal
+sqpg new hello --template template.terminal.cpp --kit kit.cli
 ```
 
 All three go through the same operation registry entry.

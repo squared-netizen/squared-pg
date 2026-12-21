@@ -1,6 +1,7 @@
 # Plan: templates that agree with each other and with squared
 
-Status: Sprint 1 confirmed and done; Sprints 2 to 6 wait as each says.
+Status (2026-12-21): Sprints 1 and 2 done; Sprint 3's layout, Sprint 4's
+starter code and Sprint 4a (kit.cli) done; the rest wait as each says.
 Research: [../research/template-audit.md](../research/template-audit.md).
 
 ## Vision
@@ -79,8 +80,10 @@ builds as before (same flags, same outputs).
 
 - [ ] `sq/build/terminal.lua`, shared; each template's `template.lua` says
       only what is its own (C1, C2).
-- [ ] One `.clang-format` (squared's layout, above), `.clang-tidy`,
-      `.gitignore` in every template (C3, C4).
+- [x] One `.clang-format` (squared's layout, above) in every template, the
+      starter code laid out by it; the test checks they are one file.
+      squared #246 (C3)
+- [ ] One `.clang-tidy` and `.gitignore` base (C3, C4).
 - [ ] Manifests: one platform list, layer names (C5, C6).
 - [ ] template.template's cartridge on the shared files, tests in `test/` (C7).
 
@@ -97,9 +100,12 @@ Delivers: the code a new project starts with is the code squared asks for.
 Questions 2 to 5 answered. Repos: squared, squared-pg.
 
 - [x] template.term.edu.cpp's hello and kit.edu_cpp's lessons: `import std;`
-      and `std::println` (D5).
-- [ ] kit.terminal becomes kit.cli: module `cli`, namespace `sq::cli`
-      (Sprint 4a) (D1, D2).
+      and `std::println` (D5). squared #246
+- [x] template.terminal.cpp: the module `app`, a table of commands run by
+      kit.cli, with a test; no headers, no owning raw pointer (D3, D4).
+      squared #246
+- [x] kit.terminal becomes kit.cli: module `cli`, namespace `sq::cli`
+      (Sprint 4a) (D1, D2). squared #246; squared-pg #30 pins it.
 - [ ] kit.termux, kit.opengl: modules, each its own name (`termux`,
       `opengl`), as kit.lua's `lua` is (D4).
 - [ ] template.terminal.cpp: no owning raw pointer; modules (D3, D4).

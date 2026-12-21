@@ -5,7 +5,7 @@ facilities Termux exposes: battery, clipboard, notifications, dialogs, speech,
 location, sensors.
 
 ```sh
-sqpg new phone --template template.terminal.cpp --kit kit.terminal --kit kit.termux
+sqpg new phone --template template.terminal.cpp --kit kit.cli --kit kit.termux
 cd phone && make && ./build/phone
 ```
 
