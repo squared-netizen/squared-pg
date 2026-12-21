@@ -78,15 +78,13 @@ template's: its build says what it found (`sqmake toolchain`).
 ## Checking a host before you commit to it
 
 ```sh
-sh tools/probe/00-run-all.sh
+sqmake toolchain
 ```
 
-Read-only, no network, nothing written outside `$TMPDIR`. Reports the compiler,
-the Android toolchain, the packaging chain and the device, and says what is
-missing rather than failing at the first gap. `50-compile-checks.sh` builds
-real translation units rather than checking for header presence, because a
-header that exists but is unusable looks identical to a working one until you
-compile against it.
+In a workspace, it prints the compiler, the C++ library and the sysroot it
+found, where it looked, and what to install for each part it did not find.
+(The shell probes that did this before sqterm, `tools/probe/`, were removed
+with the move to Lua; git history keeps them.)
 
 ## Layout of the build
 

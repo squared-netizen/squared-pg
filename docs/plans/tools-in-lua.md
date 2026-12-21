@@ -1,6 +1,6 @@
 # Plan: squared-pg's tools in Lua
 
-Status (2026-12-21): Sprints 1 to 3 done; Sprint 4 next.
+Status (2026-12-21): done; every tool in tools/ is Lua.
 
 ## Vision
 
@@ -177,21 +177,22 @@ Delivers: the end-to-end test and the code checks in Lua. Done when:
 - [x] `sqmake lint` and `sqmake format`.
 - [x] smoke.sh, clang-check.sh/.fish, lua-check.sh/.fish removed.
 
-### Sprint 4: the rest
+### Sprint 4: the rest (done)
 
 Delivers: no shell tools left. Done when: `tools/` holds only `.lua`.
 
-- [ ] `tools/sq_sync.lua`, `tools/docs_archive.lua`,
+- [x] `tools/sq_sync.lua`, `tools/docs_archive.lua`,
   `tools/clean_backups.lua`.
-- [ ] `tools/template_drift.lua`: check_template_drift and port_to_template
+- [x] `tools/template_drift.lua`: check_template_drift and port_to_template
   in one, on today's layout (sqmake, not make; no `~/sqsysroot`).
-- [ ] split.sh and probe/ removed.
+- [x] split.sh and probe/ removed; BUILDING's host check is `sqmake toolchain`.
 
 ### Tasks
 
-- [ ] A decision recording the move (amends D-044) and §1.7 rewritten.
-- [ ] Docs that name a `.sh` or `.fish` tool (29 places) name the Lua one.
-- [ ] AGENTS.md: tools are Lua; how to run one.
+- [x] A decision recording the move (D-083, amends D-044) and §1.7 rewritten.
+- [x] Docs that name a `.sh` or `.fish` tool name the Lua one (decision
+  records and reports from before keep their words, as history).
+- [x] AGENTS.md: tools are Lua; how to run one.
 
 ## Questions
 
