@@ -6,9 +6,8 @@
 -- BUILD_DIR holds sqpg (build/). A workspace builds with $SQMAKE, else the
 -- sqmake on PATH. Scratch work goes under $TMPDIR, never /tmp (the phone
 -- has none), and is removed at the end, pass or fail.
--- tools/smoke/termux_test.cpp is kit.termux's JSON parser's test, compiled
--- into a generated workspace: the only way to reach a header inside a
--- cartridge.
+-- kit.termux's own test (squared's kits/kit.termux/test) is built in a
+-- generated workspace: the only way to reach a module inside a cartridge.
 
 package.path = (arg[0]:match("^(.*)/[^/]*$") or ".") .. "/lib/?.lua;" .. package.path
 local sh = require("sh")
@@ -172,16 +171,13 @@ step("kit.termux generates and its JSON parser is correct")
 if not pg_quiet("new", "phone", "--template", "template.terminal.cpp", "--kit", "kit.cli", "--kit", "kit.termux") then
   fail("generate with kit.termux")
 end
-require_files("phone", {"sq_kit/include/termux/termux.hpp", "sq/build/kit_termux.lua"})
-sh.run{"rm", "-f", at("phone/sq_app/modules/app.cppm"), at("phone/test/commands_test.cpp")}
-sh.run{"cp", root .. "/tools/smoke/termux_test.cpp", at("phone/sq_app/src/main.cpp")}
-local phone = sqmake_in("phone")
-phone.quiet = true
-if not sh.run(phone) then
-  fail("the kit.termux test did not compile")
-end
-if not (sh.read{at("phone/build/phone")} or ""):find("kit.termux json ok", 1, true) then
-  fail("the kit.termux JSON parser is wrong")
+require_files("phone", {"sq_kit/termux/termux.cppm", "sq/build/kit_termux.lua"})
+sh.run{"cp", root .. "/resources/.squared/kits/kit.termux/test/termux_test.cpp", at("phone/test/")}
+local phone_test = sqmake_in("phone", {"test"})
+local phone_out, phone_err = sh.read{"sh", "-c", '"$@" 2>&1', "sh", phone_test, cwd = phone_test.cwd}
+if not phone_out or not phone_out:find("tests passed", 1, true) then
+  io.stderr:write(phone_out or phone_err or "", "\n")
+  fail("the kit.termux test did not build or did not pass")
 end
 
 step("no platform is assumed when none is given")

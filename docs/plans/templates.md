@@ -1,7 +1,7 @@
 # Plan: templates that agree with each other and with squared
 
 Status (2026-12-21): Sprints 1 and 2 done; Sprint 3's layout, Sprint 4's
-starter code and Sprint 4a (kit.cli) done; the rest wait as each says.
+starter code, Sprint 4a (kit.cli) and kit.termux done; the rest wait as each says.
 Research: [../research/template-audit.md](../research/template-audit.md).
 
 ## Vision
@@ -106,8 +106,12 @@ Questions 2 to 5 answered. Repos: squared, squared-pg.
       squared #246
 - [x] kit.terminal becomes kit.cli: module `cli`, namespace `sq::cli`
       (Sprint 4a) (D1, D2). squared #246; squared-pg #30 pins it.
-- [ ] kit.termux, kit.opengl: modules, each its own name (`termux`,
-      `opengl`), as kit.lua's `lua` is (D4).
+- [x] kit.termux: the module `termux`, its test beside it (squared's
+      `kits/kit.termux/test`, run by `tools/test_templates.lua` and by
+      squared-pg's smoke test) (D4). squared #248
+- [ ] kit.opengl: the module `opengl`, as kit.lua's `lua` is (D4). Needs a
+      check that builds it against EGL and GLES headers; nothing builds it
+      on CI today.
 - [ ] template.terminal.cpp: no owning raw pointer; modules (D3, D4).
 - [ ] template.tui_tool.cpp: an error code, not a string (D6). Its
       `third_party/sqedit/peg.cppm` is a copy of `sqedit.peg`, which sqedit

@@ -6,17 +6,23 @@ location, sensors.
 
 ```sh
 sqpg new phone --template template.terminal.cpp --kit kit.cli --kit kit.termux
-cd phone && make && ./build/phone
+cd phone && sqmake run
 ```
 
-```cpp
-#include <squared/kit/termux.hpp>
+kit.termux is the module `termux` (`sq_kit/termux/termux.cppm`, namespace
+`sq::termux`), one of the app's modules:
 
-if (auto battery = sq::termux::battery()) {
-    sq::term::println(battery->percentage, "% ", battery->status);
+```cpp
+import termux;
+import std;
+
+if (auto battery = sq::termux::battery())
+{
+    std::println("{}% {}", battery->percentage, battery->status);
 }
 (void)sq::termux::notify("Build finished", "3 warnings", "build");
-if (auto name = sq::termux::dialog_text("Your name?")) {
+if (auto name = sq::termux::dialog_text("Your name?"))
+{
     (void)sq::termux::toast("hello " + *name);
 }
 ```
@@ -110,7 +116,9 @@ optional rather than a plausible wrong value.
 one-field read.
 
 Malformed input is rejected outright rather than half-parsed. The parser is
-exercised by `tools/smoke.lua` (`sqmake smoke`) against real termux-api response shapes,
+exercised by its test in squared (`kits/kit.termux/test`), which squared's
+`tools/test_templates.lua` and squared-pg's `sqmake smoke` both run, against
+real termux-api response shapes,
 including escapes, unicode, nulls, negative numbers and nested arrays.
 
 ## Platform
