@@ -134,7 +134,7 @@ hand. sqedit's pattern engine now lives in squared-core as `sq.text`
   header in every file.
 - clap (Rust): a builder and a derive form; its FAQ gives "faster compile
   times" as a reason to choose the builder
-  ([FAQ](https://docs.rs/clap/latest/clap/_faq/index.html)).
+  ([FAQ](https://docs.rs/clap/latest/aarch64-apple-darwin/src/clap/_faq.rs.html)).
   Take: one table, plain data, no code generation.
 - Other C++ parsers, compared:
   [hackingcpp's list](https://hackingcpp.com/cpp/libs/cmdline_args_parsing.html).
