@@ -17,7 +17,7 @@ Back to [[Specification Index]].
 | [[1.4 Lua]] | `final` |
 | [[1.5 Resources]] | `review` | tree provisioned; note corrected D-053 |
 | [[1.6 Third-party dependencies]] | `final` |
-| [[1.7 Tools]] | `final` | bash-only, D-044 as amended |
+| [[1.7 Tools]] | `final` | Lua, D-083 |
 | [[1.8 Documentation]] | `final` |
 | [[1.9 Generated files]] | `final` |
 | [[1.10 Naming]] | `final` |

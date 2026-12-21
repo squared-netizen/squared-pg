@@ -163,7 +163,7 @@ struct HostConfig {
         // `resources/` holds the **framework's** resources -- templates that
         // produce Squared applications, and the kits, packages and assets
         // those applications link. It is owned by the `squared` repository and
-        // assembled into place by tools/bootstrap.sh.
+        // assembled into place by tools/bootstrap.lua.
         //
         // `resources/generator/` holds resources for authoring the
         // **generator's own inputs**: template.kit produces a cartridge, not a
@@ -184,7 +184,7 @@ struct HostConfig {
         //
         //   resources/{templates,kits,...}   the framework. In a source
         //       checkout these are symlinks into resources/.squared, the
-        //       `squared` clone placed by tools/bootstrap.sh; in an installed
+        //       `squared` clone placed by tools/bootstrap.lua; in an installed
         //       environment they are real directories that `sqpg initialize`
         //       copied. The engine cannot tell the difference and does not
         //       need to.

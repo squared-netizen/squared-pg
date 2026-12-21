@@ -533,7 +533,7 @@ the first, since for a binary on `PATH` it is a bare name that resolves to
 nothing.
 
 ## D-044 — Repository tooling is bash; fish is an optional translation
-[[1.7 Tools]]
+[[1.7 Tools]] · *Superseded by D-083: tools are Lua.*
 
 `tools/*.fish` becomes `tools/*.sh`, written in bash 3.2-compatible form.
 §1.7's preference for fish is amended: fish may be provided *alongside* a bash

@@ -1,13 +1,13 @@
 # squared-pg — continuous integration.
 #
 # One build: build.lua, by sqmake, with clang and libc++ (C++23; sq.cart's
-# modules and `import std;`), as on Termux. tools/ci-toolchain.sh installs
+# modules and `import std;`), as on the phone. tools/ci_toolchain.lua installs
 # them, and bootstraps sqmake from its source with them (no make).
 #
 # No network is used by the build itself: everything squared-pg compiles is
 # vendored. The jobs do reach the network once, before building, to assemble
 # the tree -- squared-pg is three repositories and a bare checkout is not a
-# buildable tree (tools/bootstrap.sh) -- and to install the toolchain.
+# buildable tree (tools/bootstrap.lua) -- and to install the toolchain.
 
 name: ci
 
@@ -36,12 +36,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+
       - name: assemble
-        run: ./tools/bootstrap.sh
+        run: lua5.4 tools/bootstrap.lua
 
       - name: clang and libc++
         run: |
-          ./tools/ci-toolchain.sh "$RUNNER_TEMP/llvm"
+          lua5.4 tools/ci_toolchain.lua "$RUNNER_TEMP/llvm"
           echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
           echo "CXX=$RUNNER_TEMP/llvm/clang++" >> "$GITHUB_ENV"
           echo "CC=$RUNNER_TEMP/llvm/clang" >> "$GITHUB_ENV"
@@ -55,7 +58,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}
 
       # A generated workspace builds with sqmake too: the smoke test builds
-      # and runs one, with the sqmake ci-toolchain.sh made.
+      # and runs one, with the sqmake ci_toolchain.lua made.
       - name: end-to-end smoke
         run: sqmake smoke
         env:
@@ -81,11 +84,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+
       - name: assemble
-        run: ./tools/bootstrap.sh
+        run: lua5.4 tools/bootstrap.lua
 
       - name: clang and libc++
-        run: ./tools/ci-toolchain.sh "$RUNNER_TEMP/llvm"
+        run: lua5.4 tools/ci_toolchain.lua "$RUNNER_TEMP/llvm"
 
       - name: build and test
         run: CXX="$RUNNER_TEMP/llvm/clang++" CC="$RUNNER_TEMP/llvm/clang" "$RUNNER_TEMP/llvm/sqmake" -C sqcart/v3 test
@@ -98,18 +104,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: version is single-sourced
-        run: sh tools/version-check.sh
+      - name: lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
 
-      - name: manifests are valid JSON
-        run: |
-          fail=0
-          for m in $(find resources -name manifest.json) \
-                   $(find lua/workflows -name workflow.json); do
-            python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$m" \
-              || { echo "invalid: $m" >&2; fail=1; }
-          done
-          exit $fail
+      - name: version is single-sourced
+        run: lua5.4 tools/version_check.lua
+
+      # Lua tools parse, manifests are JSON, no generated workspace committed.
+      - name: hygiene
+        run: lua5.4 tools/hygiene.lua
 
       - name: shell scripts parse
         run: |
@@ -146,17 +149,3 @@ jobs:
 
       - name: fish scripts parse and scope correctly
         run: python3 tools/fish-lint.py
-
-      - name: no generated workspace was committed
-        run: |
-          # A stray `sqpg new` in the repository root is easy to do and would
-          # ship someone's scratch project in the release tarball.
-          # Match the metadata file, not the directory name. bootstrap.sh
-          # clones the squared repository to resources/.squared, which shares
-          # its name with a workspace's metadata directory and would otherwise
-          # be reported here. Only a real workspace has the record inside it.
-          if find . -path '*/.squared/metadata.json' -not -path './.git/*' | grep -q .; then
-            echo "a generated workspace is committed:" >&2
-            find . -path '*/.squared/metadata.json' -not -path './.git/*' >&2
-            exit 1
-          fi

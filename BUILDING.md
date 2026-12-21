@@ -8,7 +8,7 @@ before building.
 ## Quick version
 
 ```sh
-./tools/bootstrap.sh            # once: sqcart/ and resources/.squared at their pins
+lua tools/bootstrap.lua         # once: sqcart/ and resources/.squared at their pins
 sqmake && sqmake test && sqmake smoke
 ```
 
@@ -21,9 +21,10 @@ beside sqpg as `sqcart`). `build.lua` is the only build, and sqmake builds it.
 |---|---|---|
 | clang and libc++ 19+ | yes | C++23 with `import std;`: the engine reads cartridges through sq.cart (sqcart 3.0), whose modules sqcart/v3/build.lua builds; the std module comes from libc++'s own module sources. 23 is what sqterm and CI use. GCC cannot build it. |
 | sqmake | yes | the SDK's build (`pkg install sqmake` in sqterm; elsewhere its `tools/bootstrap.sh` makes one from source with a compiler and a shell) |
-| `sh` | yes | for `tools/smoke.sh` |
+| `lua` (5.4) | yes | for the tools in `tools/` (`pkg install lua`; sqterm ships it) |
+| `sh` | yes | for `tools/smoke.sh`, until it moves to Lua |
 
-Nothing else. Lua, yyjson, SHA-256 and sq.cart (with zstd) are all vendored
+Nothing else. Lua (the library sqpg embeds), yyjson, SHA-256 and sq.cart (with zstd) are all vendored
 and built from source in the same pass. Name the compiler with
 `CXX=/path/to/clang++` (and `CC=`) when `clang++` on PATH is not the one;
 `OPT=-O2` for a release's optimisation (`-O1` otherwise).
@@ -48,7 +49,7 @@ sudo apt install clang-23 lld-23 libc++-23-dev libc++abi-23-dev
 CXX=/usr/lib/llvm-23/bin/clang++ CC=/usr/lib/llvm-23/bin/clang sqmake
 ```
 
-`tools/ci-toolchain.sh` is what CI runs: it installs them, writes `clang++`
+`tools/ci_toolchain.lua` is what CI runs: it installs them, writes `clang++`
 and `clang` wrappers that link libc++ (so the projects `sqmake smoke`
 generates use it too), and bootstraps sqmake from its source beside them.
 
@@ -102,7 +103,7 @@ build/test_*               the engine test suite
 
 **`sqcart/ is not present, or is older than its build.lua`** — the tree is not
 assembled, or was assembled before sqcart had a `build.lua`: run
-`./tools/bootstrap.sh`.
+`lua tools/bootstrap.lua`.
 
 **`no workflow 'workflow.generate.default' on the workflow search path`** — the
 binary could not find its installation. It walks upward from its own location

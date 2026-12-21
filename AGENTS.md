@@ -155,12 +155,18 @@ Only after a successful Step 6:
 The two trees mirror each other's module structure and cross-link. Documentation
 is part of the change, not a follow-up task.
 
+## Tools
+
+Repository tools are Lua 5.4 (`tools/*.lua`, helpers in `tools/lib/`), run
+with `lua` from anywhere; the everyday ones are also `sqmake` words. No new
+fish, bash or Python tools ([docs/plans/tools-in-lua.md](docs/plans/tools-in-lua.md)).
+
 ## Deliverables
 
 When producing a downloadable artifact:
 
 - Package all files into a single `.zip`.
-- Include a fish script (`install.fish` or `apply_<feature>.fish`) that installs
+- Include a Lua script (`install.lua` or `apply_<feature>.lua`, run with `lua`) that installs
   the deliverable into the right locations. It MUST be idempotent and safe to
   re-run.
 - Reference the script in a short note alongside the archive.

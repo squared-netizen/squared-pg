@@ -25,7 +25,7 @@ wherever you run `sqpg new` (or `-o PATH`), and nothing is installed beside it.
 
 ## Build
 
-For working on squared-pg itself: `tools/bootstrap.sh` clones sqcart and
+For working on squared-pg itself: `lua tools/bootstrap.lua` clones sqcart and
 squared at the commits it pins (`SQCART_VERSION`, `SQUARED_VERSION`), then
 
 ```sh

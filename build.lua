@@ -4,17 +4,21 @@
 --                   with sqpg) and the engine's tests' programs
 --   sqmake test     the engine's tests
 --   sqmake smoke    generate a project and build it, end to end (tools/smoke.sh)
+--   sqmake check-version   VERSION agrees with every copy (tools/version_check.lua)
+--   sqmake hygiene  Lua tools parse, manifests are JSON (tools/hygiene.lua)
+--
+-- The tools are Lua, run by `lua` (sqterm's; CI's lua5.4), or $LUA.
 --   sqmake --debug  -O0 (build/debug); OPT=-O2 sqmake, a release's
 --
 -- The compiler is $CXX (and $CC): clang and libc++ 19 or later (23 is what
 -- sqterm and CI use), C++23: the engine reads cartridges through sq.cart
 -- (sqcart 3.0), built by sqcart/v3/build.lua. Only
 -- engine/src/services/cartridge.cpp imports it. The tree is assembled first
--- (tools/bootstrap.sh: sqcart/ and resources/.squared at their pins).
+-- (lua tools/bootstrap.lua: sqcart/ and resources/.squared at their pins).
 -- Offline throughout (§1.13): everything it compiles is already in the tree.
 
 if #glob("sqcart/v3/build.lua") == 0 then
-  error("sqcart/ is not present, or is older than its build.lua: run ./tools/bootstrap.sh", 0)
+  error("sqcart/ is not present, or is older than its build.lua: run lua tools/bootstrap.lua", 0)
 end
 
 -- -O1 unless $OPT says (a release builds -O2); --debug: -O0.
@@ -82,3 +86,10 @@ end})
 
 action{name = "smoke", needs = {sqpg}, desc = "generate a project and build it, end to end",
        cmd = {"sh", "tools/smoke.sh"}}
+
+-- squared-pg's own tools (tools/*.lua), each one word.
+local lua_cmd = os.getenv("LUA") or "lua"
+action{name = "check-version", desc = "VERSION agrees with every copy of it",
+       cmd = {lua_cmd, "tools/version_check.lua"}}
+action{name = "hygiene", desc = "Lua tools parse, manifests are JSON, no workspace committed",
+       cmd = {lua_cmd, "tools/hygiene.lua"}}
