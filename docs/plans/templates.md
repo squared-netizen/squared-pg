@@ -59,7 +59,7 @@ reports C++23.
 - [x] `sq/build/app.lua`: `std` defaults to `c++23` (A1). squared #243
 - [x] terminal templates: libc++ always (A2). squared #243
 - [x] `.clang-format` `Standard: Latest`; docs say C++23 (A3, A4). squared #243
-- [x] template.template's cartridge builds C++23 with libc++ (A5). squared-pg PR
+- [x] template.template's cartridge builds C++23 with libc++ (A5). squared-pg #28
 
 ### Sprint 2: say only what is true
 

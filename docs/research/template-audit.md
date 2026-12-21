@@ -83,7 +83,7 @@ audit's pull requests change; the rest waits on the plan.
 | A2 | template.terminal.cpp, template.term.edu.cpp `sq/build/template.lua:22,27-38` | pass `std = "c++20"`; libc++ only with squared | libc++ (guidelines 4); `import std;` needs it | no template standard; `-stdlib=libc++` always. **Fixed**, squared #243 |
 | A3 | `.clang-format` in four templates | `Standard: c++20` | C++23 | `Standard: Latest`, as template.tui_tool.cpp has. **Fixed**, squared #243 |
 | A4 | manifests, AGENTS.md (terminal, android), android `docs/app.md:30` | say C++20 | match the build | say C++23. **Fixed**, squared #243 |
-| A5 | template.template's cartridge `tree/build.lua` | passes no `-std` and no `-stdlib`, so its `import std;` builds as clang's default `gnu++17` and fails | C++23, libc++ | `-std=c++23 -stdlib=libc++`. **Fixed**, squared-pg PR |
+| A5 | template.template's cartridge `tree/build.lua` | passes no `-std` and no `-stdlib`, so its `import std;` builds as clang's default `gnu++17` and fails | C++23, libc++ | `-std=c++23 -stdlib=libc++`. **Fixed**, squared-pg #28 |
 | A6 | squared-pg `SQUARED_VERSION` (`09bcaa4`) | sqpg on the phone ships 12-day-old templates | fixes reach the phone | pin the merged squared, then a release (Sprint 6) |
 
 ### B. Templates that say something untrue (Sprint 2)
