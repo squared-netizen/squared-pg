@@ -1,6 +1,6 @@
 # Plan: kit.vulkan
 
-Status (2026-12-21): planned; questions 1 and 2 answered, two to go, then Sprint 0.
+Status (2026-12-21): planned; questions 1 to 3 answered, one to go, then Sprint 0.
 
 ## Vision
 
@@ -174,6 +174,7 @@ half-moved:
    shaders are HLSL compiled by clang on the phone; or ship only the
    kit's own shaders as SPIR-V made on CI. I suggest clang, after a check
    that it compiles the starter's shaders.
+   **Jesse, 2026-12-21: "Clang on the phone".**
 4. **Version floor.** Vulkan 1.1 (every API 28 phone, matching the
    sysroot) or 1.3 (less code: dynamic rendering, no render passes; newer
    phones only). I suggest 1.1, with 1.3's path used when present.
