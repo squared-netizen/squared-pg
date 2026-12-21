@@ -1,6 +1,6 @@
 # Plan: squared-pg's tools in Lua
 
-Status (2026-12-21): Sprints 1 and 2 done; Sprint 3 next.
+Status (2026-12-21): done; every tool in tools/ is Lua.
 
 ## Vision
 
@@ -163,34 +163,36 @@ staging, source tarball and checksums call `tools/release.lua`, and
   source tarball on every pull request, so a release is never the first time.
 - [x] release.sh, release.fish, fish-lint.py removed; CI's fish job removed.
 
-### Sprint 3: smoke and lint
+### Sprint 3: smoke and lint (done)
 
 Delivers: the end-to-end test and the code checks in Lua. Done when:
 `sqmake smoke` runs `tools/smoke.lua` and passes on both CI runners.
 
-- [ ] `tools/smoke.lua`, the same checks as smoke.sh.
-- [ ] `tools/clang_check.lua` (clang-format, clang-tidy; no Python) and
-  `tools/lua_check.lua` (every `.lua` loads; `--full` runs the Lua tests).
+- [x] `tools/smoke.lua`, the same checks as smoke.sh; kit.termux's JSON
+  test is a file of its own (`tools/smoke/termux_test.cpp`), not a heredoc.
+- [x] `tools/clang_check.lua` (clang-format, clang-tidy; no Python) and
+  `tools/lua_check.lua` (every `.lua` in lua/ and tools/ compiles).
   lua-check's StyLua, lua-language-server and tree-sitter checks are
   dropped: none is in sqterm, and none is clang, neovim or Lua.
-- [ ] `sqmake lint` and `sqmake format`.
-- [ ] smoke.sh, clang-check.sh/.fish, lua-check.sh/.fish removed.
+- [x] `sqmake lint` and `sqmake format`.
+- [x] smoke.sh, clang-check.sh/.fish, lua-check.sh/.fish removed.
 
-### Sprint 4: the rest
+### Sprint 4: the rest (done)
 
 Delivers: no shell tools left. Done when: `tools/` holds only `.lua`.
 
-- [ ] `tools/sq_sync.lua`, `tools/docs_archive.lua`,
+- [x] `tools/sq_sync.lua`, `tools/docs_archive.lua`,
   `tools/clean_backups.lua`.
-- [ ] `tools/template_drift.lua`: check_template_drift and port_to_template
+- [x] `tools/template_drift.lua`: check_template_drift and port_to_template
   in one, on today's layout (sqmake, not make; no `~/sqsysroot`).
-- [ ] split.sh and probe/ removed.
+- [x] split.sh and probe/ removed; BUILDING's host check is `sqmake toolchain`.
 
 ### Tasks
 
-- [ ] A decision recording the move (amends D-044) and §1.7 rewritten.
-- [ ] Docs that name a `.sh` or `.fish` tool (29 places) name the Lua one.
-- [ ] AGENTS.md: tools are Lua; how to run one.
+- [x] A decision recording the move (D-083, amends D-044) and §1.7 rewritten.
+- [x] Docs that name a `.sh` or `.fish` tool name the Lua one (decision
+  records and reports from before keep their words, as history).
+- [x] AGENTS.md: tools are Lua; how to run one.
 
 ## Questions
 

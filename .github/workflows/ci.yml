@@ -126,20 +126,8 @@ jobs:
       - name: hygiene
         run: lua5.4 tools/hygiene.lua
 
-      - name: shell scripts parse
-        run: |
-          fail=0
-          for s in $(find tools -name '*.sh'); do
-            # bash -n for the bash scripts, sh -n for the POSIX ones. Checking
-            # everything with sh would reject valid bash; checking everything
-            # with bash would let a bashism into a POSIX script unnoticed.
-            if head -n 1 "$s" | grep -q bash; then
-              bash -n "$s" || { echo "syntax error: $s" >&2; fail=1; }
-            else
-              sh -n "$s" || { echo "syntax error: $s" >&2; fail=1; }
-            fi
-          done
-          exit $fail
+      - name: the Lua compiles
+        run: lua5.4 tools/lua_check.lua
 
       - name: release tooling runs
         run: |

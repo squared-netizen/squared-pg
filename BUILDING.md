@@ -22,7 +22,7 @@ beside sqpg as `sqcart`). `build.lua` is the only build, and sqmake builds it.
 | clang and libc++ 19+ | yes | C++23 with `import std;`: the engine reads cartridges through sq.cart (sqcart 3.0), whose modules sqcart/v3/build.lua builds; the std module comes from libc++'s own module sources. 23 is what sqterm and CI use. GCC cannot build it. |
 | sqmake | yes | the SDK's build (`pkg install sqmake` in sqterm; elsewhere its `tools/bootstrap.sh` makes one from source with a compiler and a shell) |
 | `lua` (5.4) | yes | for the tools in `tools/` (`pkg install lua`; sqterm ships it) |
-| `sh` | yes | for `tools/smoke.sh`, until it moves to Lua |
+| `sh` | yes | the tools run commands through it, as every program does |
 
 Nothing else. Lua (the library sqpg embeds), yyjson, SHA-256 and sq.cart (with zstd) are all vendored
 and built from source in the same pass. Name the compiler with
@@ -78,15 +78,13 @@ template's: its build says what it found (`sqmake toolchain`).
 ## Checking a host before you commit to it
 
 ```sh
-sh tools/probe/00-run-all.sh
+sqmake toolchain
 ```
 
-Read-only, no network, nothing written outside `$TMPDIR`. Reports the compiler,
-the Android toolchain, the packaging chain and the device, and says what is
-missing rather than failing at the first gap. `50-compile-checks.sh` builds
-real translation units rather than checking for header presence, because a
-header that exists but is unusable looks identical to a working one until you
-compile against it.
+In a workspace, it prints the compiler, the C++ library and the sysroot it
+found, where it looked, and what to install for each part it did not find.
+(The shell probes that did this before sqterm, `tools/probe/`, were removed
+with the move to Lua; git history keeps them.)
 
 ## Layout of the build
 

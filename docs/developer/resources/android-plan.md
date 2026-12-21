@@ -1,6 +1,7 @@
 # Plan — `template.android.cpp` and `kit.opengl`
 
-Written against the host capability probes in `tools/probe/`, not against
+Written against the host capability probes in `tools/probe/` (since removed;
+git history keeps them), not against
 assumptions. Every path and flag below came from a run on the target device
 (Samsung SM-A155M, Android 16 / SDK 36, arm64-v8a, Termux, clang 21.1.8).
 
