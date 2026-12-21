@@ -1,6 +1,6 @@
 # Plan: squared-pg's tools in Lua
 
-Status (2026-12-21): planned; Sprint 1 next.
+Status (2026-12-21): Sprints 1 and 2 done; Sprint 3 next.
 
 ## Vision
 
@@ -62,7 +62,7 @@ sandbox does.
 | bootstrap.sh | 406 | CI, release, anyone after cloning | `tools/bootstrap.lua` (before sqmake can read build.lua) |
 | ci-toolchain.sh | 67 | CI only | `tools/ci_toolchain.lua` |
 | version-check.sh | 120 | CI, release | `tools/version_check.lua`; `sqmake check-version` |
-| release.sh | 493 | CI (status, --help), by hand | `tools/release.lua`; `sqmake check`, `package`, `source`, `verify`, `tag` |
+| release.sh | 493 | CI (status, --help), by hand | `tools/release.lua`; `sqmake check`, `source`, `bundle`, `tag` |
 | smoke.sh | 335 | `sqmake smoke`, CI | `tools/smoke.lua`; `sqmake smoke` unchanged |
 | clang-check.sh | 228 | by hand | `tools/clang_check.lua`; `sqmake lint`, `sqmake format` |
 | lua-check.sh | 170 | by hand | `tools/lua_check.lua`; part of `sqmake lint` |
@@ -85,9 +85,17 @@ tarball, checksums). After the move, CI and the phone run the same
 `tools/release.lua` steps, so a release made by hand and one made by CI
 cannot drift.
 
-**One shell file stays:** the `install.sh` written into a release tarball.
-It runs on someone else's computer, which may have no Lua; it is part of
-the product, not a tool. sqterm installs sqpg with `pkg`, not with it.
+**Release layouts that disagreed.** release.sh's bundle (`bin/`, `share/`,
+an `install.sh`) was not what CI published (sqpg beside `resources/` and
+`lua/`, no installer), and its source tarball held squared-pg alone, which
+cannot build without sqcart. CI's are the published ones, so release.lua
+makes those, and the `install.sh` goes: the release notes already say to
+unpack and run `./sqpg`, and sqterm installs sqpg with `pkg`. The bundle's
+`resources/` now holds squared's four kinds as folders (git archive, as the
+source tarball does), not links plus the whole clone.
+
+**No shell tool is left.** CI's one-line `clang`/`clang++` wrappers are
+written by ci_toolchain.lua; they are compiler wrappers, not tools.
 
 ## End goal
 
@@ -121,39 +129,39 @@ one language, one copy, one word to run it.
 
 ## Sprints
 
-### Sprint 1: the base, and what CI needs first
+### Sprint 1: the base, and what CI needs first (done, #31)
 
 Delivers: CI assembles, installs its toolchain and checks the version with
 Lua. Done when: CI passes with no `.sh` call before the build.
 
-- [ ] `tools/lib/sh.lua` (run, read, quote, files, exists, root) and
+- [x] `tools/lib/sh.lua` (run, read, quote, files, exists, root) and
   `tools/lib/json.lua`.
-- [ ] `tools/bootstrap.lua`: clone or update to the pins, `--check`,
+- [x] `tools/bootstrap.lua`: clone or update to the pins, `--check`,
   `--update`, `--latest`, as bootstrap.sh does.
-- [ ] `tools/ci_toolchain.lua`: clang, lld and libc++ from apt.llvm.org,
+- [x] `tools/ci_toolchain.lua`: clang, lld and libc++ from apt.llvm.org,
   the wrappers, sqmake from source.
-- [ ] `tools/version_check.lua`, with the manifest checks on json.lua.
-- [ ] `tools/hygiene.lua`: the Lua tools parse, manifests are JSON, no
+- [x] `tools/version_check.lua`, with the manifest checks on json.lua.
+- [x] `tools/hygiene.lua`: the Lua tools parse, manifests are JSON, no
   generated workspace committed (CI's checks, from YAML and Python).
-- [ ] CI and release.yml install `lua5.4` and call these; the hygiene job's
+- [x] CI and release.yml install `lua5.4` and call these; the hygiene job's
   JSON check uses json.lua; "shell scripts parse" becomes "Lua tools parse".
-- [ ] `build.lua`'s missing-sqcart message names `lua tools/bootstrap.lua`;
+- [x] `build.lua`'s missing-sqcart message names `lua tools/bootstrap.lua`;
   `sqmake check-version` and `sqmake hygiene`.
-- [ ] bootstrap.sh, ci-toolchain.sh and version-check.sh removed.
+- [x] bootstrap.sh, ci-toolchain.sh and version-check.sh removed.
 
-### Sprint 2: the release
+### Sprint 2: the release (done)
 
 Delivers: one release script, run by hand and by CI. Done when: release.yml's
 staging, source tarball and checksums call `tools/release.lua`, and
 `sqmake tag` refuses a stale `main`.
 
-- [ ] `tools/release.lua`: check, stage, package, source, verify, tag,
+- [x] `tools/release.lua`: check, source, bundle, verify, sums, tag,
   status, clean. `tag` checks the branch is `main`, equal to `origin/main`,
   the tree is clean and `VERSION` matches, then tags and pushes.
-- [ ] `build.lua` actions: `check`, `package`, `source`, `verify` (the newest
-  tarball in `dist/` for this host, or `$TARBALL`), `tag`.
-- [ ] release.yml calls those steps.
-- [ ] release.sh, release.fish, fish-lint.py removed; CI's fish job removed.
+- [x] `build.lua` actions: `check`, `source`, `bundle`, `tag`.
+- [x] release.yml calls those steps, and ci.yml makes the bundle and the
+  source tarball on every pull request, so a release is never the first time.
+- [x] release.sh, release.fish, fish-lint.py removed; CI's fish job removed.
 
 ### Sprint 3: smoke and lint
 

@@ -1,9 +1,12 @@
 # squared-pg — release.
 #
-# Triggered by pushing a tag `v*`, after running the same checks locally
-# (tools/release.sh). Nothing here is a substitute for that: the point of
-# the local script is that a failed release should be discovered before a tag
-# exists, because a tag is the one thing that is awkward to take back.
+# Triggered by pushing a tag `v*`, which `sqmake tag` (tools/release.lua tag)
+# does after running the same checks locally on an up-to-date main. Nothing
+# here is a substitute for that: a failed release should be found before a
+# tag exists, because a tag is the one thing that is awkward to take back.
+# The tarballs are made by tools/release.lua, as they are by hand, and CI
+# makes them on every pull request too (ci.yml), so a release is never the
+# first time they are built.
 #
 # Artifacts:
 #
@@ -93,45 +96,19 @@ jobs:
       - name: assemble the tree
         run: lua5.4 tools/bootstrap.lua
 
-      - name: archive
-        env:
-          VERSION: ${{ needs.verify.outputs.version }}
-        run: |
-          name="squared-pg-$VERSION"
-          stage="$RUNNER_TEMP/stage/$name"
-          mkdir -p dist "$stage/sqcart" "$stage/resources"
-          # git archive rather than tar: it honours .gitignore and export
-          # rules, so a stray build directory or a scratch workspace cannot
-          # end up in a release. Each component at its pin: this repository,
-          # sqcart/ (compiled in), and squared's templates, kits, packages
-          # and assets as real directories under resources/, not links.
-          git archive --format=tar HEAD | tar -x -C "$stage"
-          git -C sqcart archive --format=tar HEAD | tar -x -C "$stage/sqcart"
-          git -C resources/.squared archive --format=tar HEAD \
-                templates kits packages assets | tar -x -C "$stage/resources"
-          tar -C "$RUNNER_TEMP/stage" -cf - "$name" | gzip -9 > "dist/$name-src.tar.gz"
-          ls -lh dist/
-
       - name: clang and libc++
         run: lua5.4 tools/ci_toolchain.lua "$RUNNER_TEMP/llvm"
 
-      - name: the tarball builds offline
+      # This repository, sqcart/ and squared's four kinds, each at its pin,
+      # by git archive; then unpacked somewhere unrelated and built offline,
+      # with its tests, to prove it is whole (tools/release.lua).
+      - name: the source tarball
         env:
-          VERSION: ${{ needs.verify.outputs.version }}
+          SQMAKE: ${{ runner.temp }}/llvm/sqmake
           CXX: ${{ runner.temp }}/llvm/clang++
           CC: ${{ runner.temp }}/llvm/clang
-          # The CLI tests make their workspaces under $TMPDIR (as the other
-          # jobs set it); unset, they land in the build's own folder and fail.
           TMPDIR: ${{ runner.temp }}
-        run: |
-          # Unpacking somewhere unrelated and building proves the tarball is
-          # self-contained -- that nothing was left behind in .gitignore and
-          # no dependency is fetched.
-          cd "$(mktemp -d)"
-          tar xzf "$GITHUB_WORKSPACE/dist/squared-pg-$VERSION-src.tar.gz"
-          cd "squared-pg-$VERSION"
-          "$RUNNER_TEMP/llvm/sqmake"
-          "$RUNNER_TEMP/llvm/sqmake" test
+        run: lua5.4 tools/release.lua source --version=${{ needs.verify.outputs.version }}
 
       - uses: actions/upload-artifact@v6
         with:
@@ -183,27 +160,12 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
 
-      - name: assemble
+      # sqpg and sqcart beside resources/ and lua/, proved from the bundle
+      # before it ships (tools/release.lua).
+      - name: the bundle
         env:
-          VERSION: ${{ needs.verify.outputs.version }}
-          PLATFORM: ${{ matrix.platform }}
-        run: |
-          name="squared-pg-$VERSION-$PLATFORM"
-          mkdir -p "dist/$name"
-          # The layout sqpg looks for: the binary beside its resources, so the
-          # upward walk finds them wherever the bundle is unpacked.
-          cp build/sqpg "dist/$name/"
-          cp build/sqcart3 "dist/$name/sqcart"
-          cp -r resources lua "dist/$name/"
-          cp LICENSE README.md BUILDING.md "dist/$name/"
-          printf '%s\n' "$VERSION" > "dist/$name/VERSION"
-
-          # Prove it works from the bundle before shipping it, not after.
-          ( cd "dist/$name" && ./sqpg list && ./sqpg describe )
-
-          tar czf "dist/$name.tar.gz" -C dist "$name"
-          rm -rf "dist/$name"
-          ls -lh dist/
+          TMPDIR: ${{ runner.temp }}
+        run: lua5.4 tools/release.lua bundle --version=${{ needs.verify.outputs.version }}
 
       - uses: actions/upload-artifact@v6
         with:
@@ -222,11 +184,14 @@ jobs:
         with:
           path: staged
 
+      - name: lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+
       - name: collect and checksum
         run: |
           mkdir -p dist
           find staged -name '*.tar.gz' -exec cp {} dist/ \;
-          cd dist && sha256sum *.tar.gz | tee SHA256SUMS
+          lua5.4 tools/release.lua sums --version=${{ needs.verify.outputs.version }}
 
       - name: release notes
         env:

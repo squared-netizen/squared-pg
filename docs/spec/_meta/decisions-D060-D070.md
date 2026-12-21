@@ -658,9 +658,10 @@ phone, on CI and on a desktop alike.
 `io`, no `os` but `getenv`, commands only inside a verb, and no words passed
 to a step). So `build.lua` names the step and `tools/X.lua` does it.
 
-Two shell files stay: the `install.sh` written into a binary release
-tarball, which runs on someone else's computer that may have no Lua; and
-the one-line `clang`/`clang++` wrappers CI writes. Neither is a tool.
+No shell tool is left. The one-line `clang`/`clang++` wrappers CI writes
+are compiler wrappers, not tools. The `install.sh` release.sh wrote into a
+bundle goes with it: the bundles CI published never had one (unpack and
+run `./sqpg`), and sqterm installs sqpg with `pkg`.
 
 Rejected: keeping bash with a Lua copy (two copies drift: D-044's lesson);
 fish (Jesse no longer uses it); Python (not in sqterm).

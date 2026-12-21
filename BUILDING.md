@@ -99,6 +99,19 @@ build/test_*               the engine test suite
 
 `sqmake clean` or `rm -rf build`. Nothing is installed anywhere by the build.
 
+## Releasing
+
+```sh
+sqmake check     # everything CI checks, here
+sqmake tag       # tag an up-to-date main with VERSION; pushes when you say yes
+```
+
+`sqmake tag` refuses anything but `main` as origin has it, with a clean tree
+and no existing tag, so a tag cannot land on an old commit. Pushing it
+starts `release.yml`, which builds the tarballs with `tools/release.lua` and
+drafts the release. `sqmake source` and `sqmake bundle` make the same
+tarballs here, in `dist/`.
+
 ## Troubleshooting
 
 **`sqcart/ is not present, or is older than its build.lua`** — the tree is not
