@@ -8,6 +8,11 @@
 -- program and each test, so a test can import them.
 
 local name = "{{"{{"}}project_name}}"
+
+-- C++23 with libc++ and `import std;`, as squared and its templates are.
+toolchain.cxxflags = {"-std=c++23", "-stdlib=libc++"}
+toolchain.ldflags = {"-stdlib=libc++", "-pthread"}
+
 local modules, srcs = {}, {}
 for _, f in ipairs(glob("sq_app/src/**/*.cppm")) do modules[#modules + 1] = f end
 for _, f in ipairs(glob("sq_app/src/**/*.cpp")) do srcs[#srcs + 1] = f end

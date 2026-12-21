@@ -3,7 +3,7 @@
   "format_version": 3,
   "kind": "template",
   "id": "template.template",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "tree": "tree/",
   "title": "Template",
   "description": "Makes a template of your own: a cartridge that sqpg makes workspaces from, and that New in sqIDE lists once installed. It starts as a C++ terminal program; change it into anything.",
