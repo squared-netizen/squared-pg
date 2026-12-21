@@ -2,69 +2,40 @@
 
 Developer-facing counterpart: [../../developer/templates/template.term.edu.cpp.md](../../developer/templates/template.term.edu.cpp.md)
 
-The simplest template. A terminal workspace for learning to program: one
-program, one short Makefile that explains itself, and the C++ standard library.
-It needs no kits. Two are optional: [`kit.edu_cpp`](../kits/kit.edu_cpp.md) adds lessons and
-[`kit.terminal`](../kits/kit.terminal.md) adds input/output helpers.
+A minimal terminal workspace for learning to program: one program, a short
+`build.lua`, and the C++ standard library. It lives in squared's
+`templates/template.term.edu.cpp/`; its own `README.md` is what a learner reads.
 
-Use `template.terminal.cpp` instead when you want the `App` class, the terminal
-helpers, tests, sanitizers, or Lua.
+Use `template.terminal.cpp` instead for the `App` class and kit.terminal, and
+`template.sq_tui.cpp.edu` for a first screen drawn with squared-tui.
 
-## Creating a workspace
+## Make one
 
 ```sh
 sqpg new hello -t template.term.edu.cpp                    # just the program
-sqpg new hello -t template.term.edu.cpp -k kit.edu_cpp     # plus lessons
+sqpg new hello -t template.term.edu.cpp -k kit.edu_cpp     # plus lessons in lessons/cpp/
 sqpg new hello -t template.term.edu.cpp -k kit.terminal    # plus print/input helpers
+cd hello && sqmake run
 ```
 
-Kits can be combined: repeat `-k`.
-
-Template id `template.term.edu.cpp`, version `0.1.0`. It requires no kits and
-accepts `kit.edu_cpp` and `kit.terminal`.
-
-| Parameter | Required | Meaning |
-|---|---|---|
-| `project_name` | yes | A C identifier. Becomes the binary name. |
-| `description` | no | One line for the README. |
-
-## What you get
+## What it makes
 
 ```text
-Makefile              seeded  - build file; a commented walkthrough of make
-README.md             seeded  - how to run, how to read an error
-AGENTS.md             seeded  - guidance for an AI assistant helping a learner
-.gitignore            seeded
-sq_app/README.md      seeded
-sq_app/src/main.cpp   seeded  - hello world; the learner's program
+build.lua              yours: app = {name = "hello"}, then include("sq/build/template.lua")
+sq/build/template.lua  generated: the build
+sq/build/app.lua       generated: the settings every template reads
+sq_app/src/main.cpp    the program
+sq_app/assets/         files the program reads
+docs/app.md            notes on the program
+AGENTS.md              how an AI assistant should help a learner here
 ```
 
-Every file is `seeded`: written once and never overwritten. `sq_app/` is the
-user working directory.
+## Build
 
-## Build interface
+`sqmake` builds `build/hello`, `sqmake run` runs it, `sqmake test` builds and
+runs each `test/*.cpp`. The program is C++23 with libc++ and `import std;`,
+built with `-Wall -Wextra -Wpedantic`. `app.optimize = false` builds `-O0 -g`
+for a debugger. `app.uses = {"sq.data"}` adds one of squared's modules
+(`pkg install squared`); every setting is listed in `sq/build/app.lua`.
 
-| Command | Effect |
-|---|---|
-| `make` | Build `build/<project_name>`. |
-| `make run` | Build, then run it. |
-| `make clean` | Delete `build/`. |
-| `make -n` | Print the commands without running them. |
-
-Overridable: `CXX` (default `c++`), e.g. `make CXX=clang++`.
-
-Flags: `-std=c++20 -Wall -Wextra -g`. No optimisation, so debuggers and
-warnings behave predictably.
-
-## Source rules
-
-- Every `.cpp` **directly inside** `sq_app/src/` is compiled into one program.
-  Subdirectories are not searched. Exactly one file may define `main`.
-- Headers go in `sq_app/src/` (already on the include path); modules (`.cppm`) in `sq_app/modules/`.
-- Only the C++ standard library is available, plus `kit.terminal`'s
-  `#include <terminal/terminal.hpp>` if you added that kit. A kit's include
-  path is added to the build for you.
-
-## Lua
-
-Not supported.
+The compiler is `$CXX`, else clang++ (clang and libc++ 19 or later).

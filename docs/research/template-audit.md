@@ -86,7 +86,7 @@ audit's pull requests change; the rest waits on the plan.
 | A5 | template.template's cartridge `tree/build.lua` | passes no `-std` and no `-stdlib`, so its `import std;` builds as clang's default `gnu++17` and fails | C++23, libc++ | `-std=c++23 -stdlib=libc++`. **Fixed**, squared-pg #28 |
 | A6 | squared-pg `SQUARED_VERSION` (`09bcaa4`) | sqpg on the phone ships 12-day-old templates | fixes reach the phone | pin the merged squared, then a release (Sprint 6) |
 
-### B. Templates that say something untrue (Sprint 2)
+### B. Templates that say something untrue (Sprint 2, fixed: squared #244, squared-pg docs)
 
 | # | Where | Finding | Fix |
 |---|---|---|---|
@@ -96,8 +96,8 @@ audit's pull requests change; the rest waits on the plan.
 | B4 | template.terminal.cpp manifest `layers.platform` | names `sq_app/src/platform`, which no template makes | `[]`, as the other terminal templates |
 | B5 | template.term.edu.cpp AGENTS.md | "`-Wall -Wextra`"; the build adds `-Wpedantic` | say all three |
 | B6 | template.android.cpp `.gitignore:3`, `sq_android/entry.cpp:968,1412,1449,1455`, `tools/device.sh:3,264` | speak of `common.mk` and `make console`; the build is sqmake's (`sqmake console`) | say sqmake |
-| B7 | squared-pg `docs/programmer/templates/template.term.edu.cpp.md`, `docs/developer/templates/template.term.edu.cpp.md` | describe version 0.1.0: a Makefile, `-std=c++20`, `CXX` default `c++` | rewrite for the sqmake template, or point at the template's own README |
-| B8 | squared-pg `docs/programmer/` | only template.term.edu.cpp has a page; five templates have none | one page per template, or one table of all of them |
+| B7 | squared-pg `docs/programmer/templates/template.term.edu.cpp.md`, `docs/developer/templates/template.term.edu.cpp.md` | describe version 0.1.0: a Makefile, `-std=c++20`, `CXX` default `c++` | rewrite for the sqmake template, or point at the template's own README. **Fixed** |
+| B8 | squared-pg `docs/programmer/` | only template.term.edu.cpp has a page; five templates have none | the authoring guide shows the sqmake layout and points at the audit; the table of all templates is in the audit. **Fixed** |
 
 ### C. The same thing done several ways (Sprint 3)
 
@@ -105,7 +105,7 @@ audit's pull requests change; the rest waits on the plan.
 |---|---|---|---|---|
 | C1 | `sq/build/template.lua` of the five terminal templates | about 100 lines copied five times, drifting: terminal/term.edu add `-Isq_app/src` and link kit modules into the app library; sq_tui/tui_tool require package.squared-tui and always link `sq.term`; only tui_tool has `lint` and `format`, `-Wconversion -Wshadow` and a `<regex>` check. `tools/test_templates.lua` checks only that `app.lua` is shared | one way to do each thing; no surprises (guidelines 3) | one shared `sq/build/terminal.lua` (as `app.lua` is shared), each template's `template.lua` a few lines of what is its own; the test checks the shared file is identical |
 | C2 | `template.lua` of sq_tui, sq_tui.edu, tui_tool (`:58`, `:59`, `:66`) | the loop variable `s` hides the settings `s` | no surprises | rename, done with C1 |
-| C3 | `.clang-format`: Google-based (4 templates), Allman with the return type on its own line (tui_tool), none (term.edu), CDDA (squared, squared-tui); `.clang-tidy` only in tui_tool | three layouts for one system | no surprises; Jesse's snippet style (2026-12-20): "allman style, return type on newlines" | one `.clang-format` and `.clang-tidy` for every template: **question 1** |
+| C3 | `.clang-format`: Google-based (4 templates), Allman with the return type on its own line (tui_tool), none (term.edu), CDDA (squared, squared-tui); `.clang-tidy` only in tui_tool | three layouts for one system | no surprises; Jesse's snippet style (2026-12-20): "allman style, return type on newlines" | one `.clang-format` and `.clang-tidy` for every template: squared's layout, Jesse 2026-12-21 (Allman, return type above the name, fit for a phone upright) |
 | C4 | `.gitignore`: three versions (terminal's, term.edu's three lines, android's with make-era lines) | differ for no reason | no surprises | one base, android adds its own lines |
 | C5 | manifests `platforms`: terminal and term.edu list `termux, linux, macos, desktop`; sq_tui ones `termux, linux`; template.template's cartridge `linux, android` for a terminal program | inconsistent, and android is wrong | match what each builds on | one list for the terminal templates; template.template's cartridge `termux, linux` |
 | C6 | `layers.framework`: `sq_kit` (terminal), `sq_pkg` (sq_tui), `[]` (term.edu) | the same layer named three ways | one name per thing | list both folders where both can appear |
@@ -116,7 +116,7 @@ audit's pull requests change; the rest waits on the plan.
 
 | # | Where | Finding | Rule | Fix |
 |---|---|---|---|---|
-| D1 | kit.terminal `terminal.hpp:43` | `namespace sq::term`, the namespace squared-core's `sq.term` module already uses (`term/*.cppm`) | names mean one thing (guidelines 3) | rename (`sq::console`?) and make it a module: **question 3** |
+| D1 | kit.terminal `terminal.hpp:43` | `namespace sq::term`, the namespace squared-core's `sq.term` module already uses (`term/*.cppm`) | names mean one thing (guidelines 3) | rename (`sq::cli`; `sq::console` is squared-core's Console) and make it a module: **question 3** |
 | D2 | kit.terminal `terminal.hpp:35,147-160` | a facade over `<regex>` with `try`/`catch`; template.tui_tool.cpp refuses `<regex>` in the same system | no exceptions (guidelines 4); one way | drop the facade, or move it to sqedit's PEG: **question 3** |
 | D3 | template.terminal.cpp `sq_app/src/app.cpp:34,36` | `new State{}` / `delete state_` (an owning raw pointer) | no manual new/delete; RAII | `std::unique_ptr`, or no pimpl |
 | D4 | template.terminal.cpp `app.hpp`, kit.terminal, kit.termux, kit.opengl | headers, where every newer template and squared use named modules | C++23 with named modules (guidelines 4) | modules: **question 2** |

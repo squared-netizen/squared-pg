@@ -3,6 +3,13 @@
 Consumer-facing counterpart: [../../programmer/templates/template.term.edu.cpp.md](../../programmer/templates/template.term.edu.cpp.md)
 Related: [kit.edu_cpp](../kits/kit.edu_cpp.md)
 
+> **Out of date in parts (2026-12-21).** Written for version 0.1.0, which
+> built with a Makefile. The template now builds with sqmake (`build.lua`,
+> `sq/build/template.lua` and the shared `sq/build/app.lua`), as C++23 with
+> libc++, and lives in squared's `templates/`. The reasons below still hold;
+> the build details do not. See
+> [../../research/template-audit.md](../../research/template-audit.md).
+
 ## Purpose
 
 A smaller sibling of `template.terminal.cpp`. Every deviation below exists to
