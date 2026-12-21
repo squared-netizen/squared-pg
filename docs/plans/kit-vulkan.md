@@ -1,6 +1,6 @@
 # Plan: kit.vulkan
 
-Status (2026-12-21): planned; question 1 answered, three to go, then Sprint 0.
+Status (2026-12-21): planned; questions 1 and 2 answered, two to go, then Sprint 0.
 
 ## Vision
 
@@ -169,6 +169,7 @@ half-moved:
 2. **Headers.** Take Khronos's Vulkan headers from AOSP into sqterm's
    sysroot, at the tag it already uses, as it takes EGL's and GLES's? I
    suggest yes.
+   **Jesse, 2026-12-21: "Android's copy".**
 3. **Shaders.** Build sqterm's clang with the SPIR-V target too, so
    shaders are HLSL compiled by clang on the phone; or ship only the
    kit's own shaders as SPIR-V made on CI. I suggest clang, after a check
