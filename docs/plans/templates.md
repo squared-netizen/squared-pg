@@ -94,14 +94,80 @@ would all conflict. One reformatting commit per repository, listed in a
 ### Sprint 4: generated code follows squared's rules
 
 Delivers: the code a new project starts with is the code squared asks for.
-Waits on: questions 3 and 4 (question 2: "All of it"). Repos: squared, squared-pg.
+Questions 2 to 4 answered; 4a waits on question 5. Repos: squared, squared-pg.
 
-- [ ] kit.terminal: its own namespace, a module, no regex facade (D1, D2).
+- [x] template.term.edu.cpp's hello and kit.edu_cpp's lessons: `import std;`
+      and `std::println` (D5).
+- [ ] kit.terminal: `sq::cli` (Sprint 4a) (D1, D2).
+- [ ] kit.termux, kit.opengl: modules, each its own name (`termux`,
+      `opengl`), as kit.lua's `lua` is (D4).
 - [ ] template.terminal.cpp: no owning raw pointer; modules (D3, D4).
-- [ ] template.term.edu.cpp and kit.edu_cpp: `import std;` and `std::println` (D5).
-- [ ] template.tui_tool.cpp: an error code, not a string (D6); sqedit out of
-      `third_party/` (D7).
-- [ ] template.kit / template.package naming (C8).
+- [ ] template.tui_tool.cpp: an error code, not a string (D6). Its
+      `third_party/sqedit/peg.cppm` is a copy of `sqedit.peg`, which sqedit
+      itself dropped on 2026-12-15 for squared's `sq.text` (sqedit 04656e5,
+      squared #198): the template moves to `uses = {"sq.text"}` and
+      `import sq.text;`, and the copy goes (D7).
+- [ ] template.kit / template.package: modules keep their own name, as
+      today; the manifests and READMEs say the rule (C8, question 4).
+
+### Sprint 4a: `sq::cli`, command lines parsed with patterns
+
+Delivers: a program reads a typed command, or its own arguments, the same
+way in every squared tool: words, quotes, options and a command table, with
+an error that says where, and help made from the table. Jesse's words
+(question 3) are the vision: rename, clean up, and parse commands with
+sqedit's patterns.
+
+**What exists.** kit.terminal (`terminal.hpp`, 397 lines): print and read
+helpers on `std::cout`, `ask` and `confirm`, `parse_number` (no throw), a
+`<regex>` facade that catches `std::regex_error`, and a `FileHandle` on
+`<fstream>`. template.terminal.cpp's `App` splits its own command lines by
+hand. sqedit's pattern engine now lives in squared-core as `sq.text`
+(`Pattern::compile`, `match`, `find`, named captures; errors as
+`Result`, no exceptions; one allocation per search).
+
+**Research.**
+- CLI11 (C++): options bound to variables, nested subcommands, header-only;
+  parse errors are exceptions, caught by its `CLI11_PARSE` macro
+  ([comparison with Boost.PO](https://iscinumpy.gitlab.io/post/comparing-cli11-and-boostpo/)).
+  Take: a command table with help made from it. Avoid: exceptions; a large
+  header in every file.
+- clap (Rust): a builder and a derive form; its FAQ gives "faster compile
+  times" as a reason to choose the builder
+  ([FAQ](https://docs.rs/clap/latest/clap/_faq/index.html)).
+  Take: one table, plain data, no code generation.
+- Other C++ parsers, compared:
+  [hackingcpp's list](https://hackingcpp.com/cpp/libs/cmdline_args_parsing.html).
+  None reads a line a person types at a prompt; squared's tools need both.
+
+**End goal.**
+- Must: split a line into words with `"quotes"`, `'quotes'` and `\`
+  escapes, by an `sq.text` grammar, as views into the line (no copies);
+  a command table (name, words it takes, one line of help) that finds the
+  command, checks its words and runs it through a function pointer and a
+  `void*`, as squared's callbacks are; `--long`, `-s`, `--name=value` and
+  `--` for a program's own arguments; errors as `sq.errors`
+  (`Error<Code>`: which code, at which column); `help` made from the table.
+- Should: print, read a line, `ask`, `confirm` and `parse_number`, on
+  `std::print` and `std::from_chars` (kit.terminal's, kept).
+- Could: completion of command names from the table (for sqIDE and sqterm).
+- Goes: the `<regex>` facade (patterns replace it) and `FileHandle`
+  (squared's `sq.files` is the one way to read and write files).
+
+**Question 5: where `sq::cli` lives.** squared's rule (developer
+guidelines 6) puts anything a second app needs into squared, and sqmake,
+sqpg, square, sqcart and sqdrive all read their own arguments.
+1. **squared-core, as the module `sq.cli`** (pick): `uses = {"sq.cli"}` in any
+   workspace and in squared's own tools; kit.terminal goes, and
+   template.terminal.cpp uses `sq.cli` as it comes.
+2. **kit.terminal, as its own module `cli`:** as Jesse chose in question 3,
+   built on squared's `sq.text`, so a project with it always needs squared.
+
+Tasks, once question 5 is answered: the grammar and its tests (every quote
+and escape, every error column); the table and help; options; the console
+helpers moved over; template.terminal.cpp's `App` on it, as modules (D3, D4);
+a benchmark of a 200-command table looked up 1 million times, with the
+number in the pull request.
 
 ### Sprint 5: lint and format in every template
 
@@ -150,8 +216,11 @@ line is its own sprint (3b), done in one reformatting commit per repository so
    2026-12-21: "All of it". template.term.edu.cpp's hello, kit.edu_cpp's
    lessons, template.terminal.cpp's `App` and the kits' headers all become
    modules with `import std;` and `std::println` (Sprint 4).
-3. **kit.terminal**: its namespace `sq::term` is squared-core's `sq.term`.
-   Rename it (to `sq::cli`: `sq::console` is squared-core's Console too), and drop its `<regex>` helpers, which throw
-   inside and which template.tui_tool.cpp forbids?
-4. **Kit and package names**: a package's module `sq.<name>` like
-   `sq.tui`, or its own bare name as today (sqgame's is `sqgame`)?
+3. **kit.terminal.** Answered, Jesse 2026-12-21: "rename and clean up and
+   add sqedit helpers for parsing cli commands." Namespace `sq::cli`, a
+   module, the `<regex>` helpers dropped, and command-line parsing on
+   sqedit's patterns in their place. Planned in Sprint 4a below.
+4. **Kit and package names.** Answered, Jesse 2026-12-21: "Their own name".
+   A package's module is its own name (`sqgame`); `sq.` is kept for what
+   squared ships, which `uses` in build.lua reads as squared's modules.
+5. **Where `sq::cli` lives** (from 3 and 4, open): see Sprint 4a.
