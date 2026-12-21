@@ -633,3 +633,36 @@ Rejected: keeping CMake beside the Makefile (CMake's `import std` support is
 experimental, and two builds to keep equal was already the source of a bug);
 a second reader of exploded cartridges in the engine (two readers can
 disagree about what a cartridge is).
+
+---
+
+## D-083 — Repository tools are Lua
+**[[1.7 Tools]]** · amends D-044
+
+Every tool in `tools/` is Lua 5.4, run with `lua` from any folder; shared
+helpers are in `tools/lib/` (commands as lists of words, a JSON reader).
+The everyday ones are also `sqmake` words in `build.lua` (`sqmake
+check-version`, `sqmake hygiene`, `sqmake smoke`, and the release's steps as
+they move). CI runs the same files, so a step made by hand and one made by
+CI cannot drift. Decided 2026-12-21, Jesse: "Move them to Lua", after "i
+use zsh now" and "or lua".
+
+Why Lua and not bash: Lua is what sqterm ships for scripts ("what sqterm's
+own scripts become in place of zsh and bash ones"), squared's own tools are
+Lua, and sqmake's build files are Lua. One language for every script in
+the system, and no shell's quirks: the reason D-044 left fish (scripts that
+could not be run where they were written) is met, because `lua` runs on the
+phone, on CI and on a desktop alike.
+
+`build.lua` cannot hold the tools themselves: sqmake's Lua is sandboxed (no
+`io`, no `os` but `getenv`, commands only inside a verb, and no words passed
+to a step). So `build.lua` names the step and `tools/X.lua` does it.
+
+Two shell files stay: the `install.sh` written into a binary release
+tarball, which runs on someone else's computer that may have no Lua; and
+the one-line `clang`/`clang++` wrappers CI writes. Neither is a tool.
+
+Rejected: keeping bash with a Lua copy (two copies drift: D-044's lesson);
+fish (Jesse no longer uses it); Python (not in sqterm).
+
+Plan: [docs/plans/tools-in-lua.md](../../plans/tools-in-lua.md).

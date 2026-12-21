@@ -1,7 +1,7 @@
 # squared-pg — release.
 #
-# Triggered by pushing a tag `v*`, which tools/release.fish does after running
-# the same checks locally. Nothing here is a substitute for that: the point of
+# Triggered by pushing a tag `v*`, after running the same checks locally
+# (tools/release.sh). Nothing here is a substitute for that: the point of
 # the local script is that a failed release should be discovered before a tag
 # exists, because a tag is the one thing that is awkward to take back.
 #
@@ -55,14 +55,17 @@ jobs:
           fi
           echo "version=$file_version" >> "$GITHUB_OUTPUT"
 
-      - run: sh tools/version-check.sh
+      - name: lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+
+      - run: lua5.4 tools/version_check.lua
 
       - name: assemble
-        run: ./tools/bootstrap.sh
+        run: lua5.4 tools/bootstrap.lua
 
       - name: clang and libc++
         run: |
-          ./tools/ci-toolchain.sh "$RUNNER_TEMP/llvm"
+          lua5.4 tools/ci_toolchain.lua "$RUNNER_TEMP/llvm"
           echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
 
       - name: build and test
@@ -84,8 +87,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+
       - name: assemble the tree
-        run: ./tools/bootstrap.sh
+        run: lua5.4 tools/bootstrap.lua
 
       - name: archive
         env:
@@ -107,7 +113,7 @@ jobs:
           ls -lh dist/
 
       - name: clang and libc++
-        run: ./tools/ci-toolchain.sh "$RUNNER_TEMP/llvm"
+        run: lua5.4 tools/ci_toolchain.lua "$RUNNER_TEMP/llvm"
 
       - name: the tarball builds offline
         env:
@@ -156,12 +162,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+
       - name: assemble the tree
-        run: ./tools/bootstrap.sh
+        run: lua5.4 tools/bootstrap.lua
 
       - name: clang and libc++
         run: |
-          ./tools/ci-toolchain.sh "$RUNNER_TEMP/llvm"
+          lua5.4 tools/ci_toolchain.lua "$RUNNER_TEMP/llvm"
           echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
           echo "CXX=$RUNNER_TEMP/llvm/clang++" >> "$GITHUB_ENV"
           echo "CC=$RUNNER_TEMP/llvm/clang" >> "$GITHUB_ENV"

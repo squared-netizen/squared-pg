@@ -122,7 +122,7 @@ project_version() {
 check_version_agreement() {
     # Delegated rather than duplicated: CI runs the same script, so a rule
     # enforced here and nowhere else would only apply to whoever remembers.
-    sh "$root/tools/version-check.sh" || die "version drift"
+    lua "$root/tools/version_check.lua" || die "version drift"
 }
 
 # --- check -----------------------------------------------------------------

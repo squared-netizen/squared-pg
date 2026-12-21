@@ -49,7 +49,7 @@ a new failure mode inside a transaction, and a toolchain dependency at
 generation time.
 
 It is not needed. The compile happens in tooling — the same place
-`bootstrap.sh` lives, and for the same reason: assembling the tree is not the
+`bootstrap.lua` lives, and for the same reason: assembling the tree is not the
 engine's job.
 
 The consequence is that a workspace receives finished artifacts and stays
