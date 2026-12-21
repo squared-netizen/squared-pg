@@ -267,7 +267,7 @@ if ! command -v sqpg >/dev/null 2>&1; then
 fi
 echo
 echo "  sqpg list"
-echo "  sqpg new hello --template template.terminal.cpp --kit kit.terminal"
+echo "  sqpg new hello --template template.terminal.cpp --kit kit.cli"
 ' > "$stage/install.sh"
     chmod +x "$stage/install.sh"
 
@@ -336,7 +336,7 @@ function do_verify --argument-names archive
     set --local work "$scratch/work"
     mkdir -p "$work"
     pushd "$work" >/dev/null
-    "$sqpg" new hello --template template.terminal.cpp --kit kit.terminal >/dev/null
+    "$sqpg" new hello --template template.terminal.cpp --kit kit.cli >/dev/null
     or begin; popd >/dev/null; die "generation failed"; end
     make -C hello >/dev/null 2>&1
     or begin; popd >/dev/null; die "the generated project did not build"; end
@@ -348,7 +348,7 @@ quit' | ./hello/build/hello | grep -q verified
 
     step "install.sh into a throwaway prefix"
     "$unpacked/install.sh" "$scratch/prefix" >/dev/null; or die "install.sh failed"
-    "$scratch/prefix/bin/sqpg" list | grep -q kit.terminal; or die "installed sqpg cannot find resources"
+    "$scratch/prefix/bin/sqpg" list | grep -q kit.cli; or die "installed sqpg cannot find resources"
     ok "installed copy works"
 
     rm -rf "$scratch"

@@ -31,7 +31,7 @@ and each page links to its counterpart.
 - [kit.edu_cpp](kits/kit.edu_cpp.md) — optional C++ lessons for that template
 
 ### Kits
-- [kit.terminal](kits/kit.terminal.md) — simple terminal utilities: console I/O, regex helpers, FileHandle
+- [kit.cli](kits/kit.cli.md) — a command line: words, commands, options, colour and clear codes
 
 ## Orientation
 

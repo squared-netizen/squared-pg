@@ -41,12 +41,12 @@ step "engine reports itself"
 
 step "resources are indexed"
 "$sqpg" list | grep -q "template.terminal.cpp" || fail "template not indexed"
-"$sqpg" list | grep -q "kit.terminal" || fail "kit.terminal not indexed"
+"$sqpg" list | grep -q "kit.cli" || fail "kit.cli not indexed"
 "$sqpg" list | grep -q "kit.lua" || fail "kit.lua not indexed"
 
 step "planning creates nothing"
 cd "$scratch"
-"$sqpg" plan phantom --template template.terminal.cpp --kit kit.terminal >/dev/null || fail "plan"
+"$sqpg" plan phantom --template template.terminal.cpp --kit kit.cli >/dev/null || fail "plan"
 [ ! -e "$scratch/phantom" ] || fail "plan created a workspace"
 
 step "a missing required kit is refused before anything is written"
@@ -54,12 +54,12 @@ if "$sqpg" plan bare --template template.terminal.cpp >/dev/null 2>&1; then
     fail "template.kit.required was not enforced"
 fi
 
-step "generate with kit.terminal"
-"$sqpg" new hello --template template.terminal.cpp --kit kit.terminal || fail "generate"
+step "generate with kit.cli"
+"$sqpg" new hello --template template.terminal.cpp --kit kit.cli || fail "generate"
 
-for required in build.lua sq/build/template.lua sq/build/kit_terminal.lua \
-                sq_app/src/main.cpp sq_app/src/app.cpp sq_app/src/app.hpp \
-                sq_kit/include/terminal/terminal.hpp SQ-INF/manifest.json SQ-INF/files.json; do
+for required in build.lua sq/build/template.lua sq/build/kit_cli.lua \
+                sq_app/src/main.cpp sq_app/modules/app.cppm \
+                sq_kit/cli/cli.cppm SQ-INF/manifest.json SQ-INF/files.json; do
     [ -f "hello/$required" ] || fail "missing $required"
 done
 
@@ -70,7 +70,7 @@ done
 [ ! -e hello/Makefile ] && [ ! -e hello/mk ] || fail "make's files in a workspace"
 
 # Substitution actually ran.
-grep -q "hello::App" hello/sq_app/src/main.cpp || fail "substitution did not run"
+grep -q '"hello"' hello/sq_app/modules/app.cppm || fail "substitution did not run"
 # A placeholder is {{name}}; Lua's own {{...}} (a table of tables) is not one.
 ! grep -rqE "\{\{[a-z_]+\}\}" hello/sq_app hello/build.lua hello/sq || fail "unsubstituted placeholder left behind"
 
@@ -79,6 +79,14 @@ grep -q "hello::App" hello/sq_app/src/main.cpp || fail "substitution did not run
 ! grep -q "$scratch" hello/SQ-INF/manifest.json hello/SQ-INF/files.json || fail "absolute host path in SQ-INF"
 
 step "the generated project builds"
+# kit.cli builds on squared's sq.text, from the installed squared: here the
+# squared that sqpg carries, where `pkg install squared` puts it
+# ($PREFIX/share/squared/<version>/squared).
+mkdir -p "$scratch/prefix/share/squared/0.0.0"
+ln -s "$root/resources/packages/package.squared-core/tree/squared" \
+    "$scratch/prefix/share/squared/0.0.0/squared"
+PREFIX=$scratch/prefix
+export PREFIX
 ( cd hello && "$sqmake" ) || fail "generated project does not build"
 [ -x hello/build/hello ] || fail "no binary produced"
 
@@ -87,7 +95,7 @@ step "the generated project runs"
 # the content rather than anchoring, or the test asserts the prompt's shape
 # instead of the program's behaviour.
 printf 'echo smoke-ok\nquit\n' | ./hello/build/hello | grep -q "smoke-ok" || fail "app did not echo"
-printf 'words a b c\nquit\n' | ./hello/build/hello | grep -q "3: c" || fail "regex split failed"
+printf 'words a b c\nquit\n' | ./hello/build/hello | grep -q "3: c" || fail "words were not split"
 ./hello/build/hello "echo one-shot-ok" | grep -q "one-shot-ok" || fail "one-shot mode failed"
 ./hello/build/hello </dev/null >/dev/null || fail "app did not survive empty input"
 
@@ -96,12 +104,12 @@ step "the generated project does not depend on the generator"
     fail "generated project references the generator tree"
 
 step "regenerating over an existing workspace is refused"
-if "$sqpg" new hello --template template.terminal.cpp --kit kit.terminal >/dev/null 2>&1; then
+if "$sqpg" new hello --template template.terminal.cpp --kit kit.cli >/dev/null 2>&1; then
     fail "an existing workspace was overwritten"
 fi
 
 step "generate with kit.lua as well"
-"$sqpg" new scripted --template template.terminal.cpp --kit kit.terminal --kit kit.lua || fail "generate scripted"
+"$sqpg" new scripted --template template.terminal.cpp --kit kit.cli --kit kit.lua || fail "generate scripted"
 [ -f scripted/sq_app/lua/main.lua ] || fail "kit.lua did not seed the script workspace"
 [ -f scripted/sq/build/kit_lua.lua ] || fail "kit.lua did not contribute its build file"
 ( cd scripted && "$sqmake" ) || fail "scripted project does not build"
@@ -111,9 +119,9 @@ step "generation is deterministic"
 # equivalent inputs, and comparing them would assert something §2.7.13 never
 # promised.
 mkdir -p det/a det/b
-( cd det/a && "$sqpg" new twin --template template.terminal.cpp --kit kit.terminal --kit kit.lua ) >/dev/null \
+( cd det/a && "$sqpg" new twin --template template.terminal.cpp --kit kit.cli --kit kit.lua ) >/dev/null \
     || fail "generate twin (a)"
-( cd det/b && "$sqpg" new twin --template template.terminal.cpp --kit kit.terminal --kit kit.lua ) >/dev/null \
+( cd det/b && "$sqpg" new twin --template template.terminal.cpp --kit kit.cli --kit kit.lua ) >/dev/null \
     || fail "generate twin (b)"
 # §2.7.13: equivalent inputs, byte-identical output — metadata included, since
 # metadata is generated output and not excused from the rule.
@@ -141,12 +149,12 @@ grep -q '"template.terminal.cpp@' hello/SQ-INF/manifest.json || fail "SQ-INF/man
 # ---------------------------------------------------------------------------
 
 step "kit.termux generates and its JSON parser is correct"
-"$sqpg" new phone --template template.terminal.cpp --kit kit.terminal --kit kit.termux \
+"$sqpg" new phone --template template.terminal.cpp --kit kit.cli --kit kit.termux \
     >/dev/null || fail "generate with kit.termux"
 [ -f phone/sq_kit/include/termux/termux.hpp ] || fail "kit.termux header missing"
 [ -f phone/sq/build/kit_termux.lua ] || fail "kit.termux build file missing"
 
-rm -f phone/sq_app/src/app.cpp phone/sq_app/src/app.hpp
+rm -f phone/sq_app/modules/app.cppm phone/test/commands_test.cpp
 cat > phone/sq_app/src/main.cpp <<'TERMUXTEST'
 #include <termux/termux.hpp>
 #include <cstdio>
@@ -217,7 +225,7 @@ TERMUXTEST
 step "no platform is assumed when none is given"
 # The workflow supplies no platform default. A resource restricted to another
 # platform must still be refused, and an unrestricted request must still work.
-"$sqpg" plan anyplat --template template.terminal.cpp --kit kit.terminal >/dev/null \
+"$sqpg" plan anyplat --template template.terminal.cpp --kit kit.cli >/dev/null \
     || fail "generation without an explicit platform"
 
 step "generate an android workspace"
@@ -283,9 +291,9 @@ if "$sqpg" plan clash --template template.android.cpp --kit kit.opengl --kit kit
 fi
 
 step "a terminal kit is refused on the android template"
-if "$sqpg" plan wrong --template template.android.cpp --kit kit.terminal \
+if "$sqpg" plan wrong --template template.android.cpp --kit kit.cli \
         --platform android --param package_name=com.example.wrong >/dev/null 2>&1; then
-    fail "kit.terminal was accepted on template.android.cpp"
+    fail "kit.cli was accepted on template.android.cpp"
 fi
 
 step "an invalid application id is refused"

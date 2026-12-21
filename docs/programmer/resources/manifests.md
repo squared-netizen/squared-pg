@@ -7,7 +7,7 @@ Every resource is a **cartridge**: either an exploded directory containing
 `SQ-INF/manifest.json`, or a packed `.sq` archive. The engine detects which.
 
 ```text
-resources/kits/kit.terminal/
+resources/kits/kit.cli/
 ├── SQ-INF/
 │   └── manifest.json
 └── tree/                    payload; mapped into the workspace
@@ -23,7 +23,7 @@ Every manifest, whatever its kind:
   "format_version": 1,
 
   "kind": "kit",
-  "id": "kit.terminal",
+  "id": "kit.cli",
   "version": "0.1.0",
 
   "title": "Terminal Kit",
@@ -63,7 +63,7 @@ Two to eight segments, lowercase, each starting with a letter. Separators may
 not double or end a segment. The first segment names the kind.
 
 ```text
-template.terminal.cpp     kit.terminal     package.squared.gui
+template.terminal.cpp     kit.cli          package.squared.gui
 ```
 
 `*.squared_pg.*` is reserved for generator-internal resources.

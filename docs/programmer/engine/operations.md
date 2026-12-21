@@ -50,7 +50,7 @@ you can see is a path you will end up depending on.
 
 | Parameter | Type | Required |
 |---|---|---|
-| `id` | identifier | **yes** — `kit.terminal` or `kit.terminal@^1.0` |
+| `id` | identifier | **yes** — `kit.cli` or `kit.cli@^1.0` |
 | `platforms` | array | no |
 | `framework` | string | no |
 | `template` | identifier | no — the template a kit must be compatible with |

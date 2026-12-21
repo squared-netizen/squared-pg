@@ -42,14 +42,14 @@ and CI use) and sqmake are the only requirements; see
 
 ```sh
 ./build/sqpg list
-./build/sqpg new hello --template template.terminal.cpp --kit kit.terminal
+./build/sqpg new hello --template template.terminal.cpp --kit kit.cli
 cd hello && sqmake run
 ```
 
 Add a Lua script workspace alongside the C++ one:
 
 ```sh
-./build/sqpg new hello --template template.terminal.cpp --kit kit.terminal --kit kit.lua
+./build/sqpg new hello --template template.terminal.cpp --kit kit.cli --kit kit.lua
 ```
 
 Or build an Android app, on the phone, with no Gradle anywhere:
@@ -79,7 +79,7 @@ cd walker && sqmake run      # the arrows or h j k l move the @, q quits
 See what would happen without doing it:
 
 ```sh
-./build/sqpg plan hello --template template.terminal.cpp --kit kit.terminal
+./build/sqpg plan hello --template template.terminal.cpp --kit kit.cli
 ```
 
 ## The idea
@@ -132,8 +132,8 @@ application that builds with sqmake and a compiler, in sqterm or on Linux)
 and `template.android.cpp` (a plain NDK workspace — NativeActivity, no Java,
 no Gradle, producing a signed APK on a phone).
 
-Four kits: `kit.terminal` (header-only console I/O, regex helpers and a
-libGDX-style `FileHandle`), `kit.lua` (an embedded Lua 5.4 interpreter and an
+Four kits: `kit.cli` (a command line's words, commands, options, ANSI
+colour and clear codes, on squared's `sq.text`), `kit.lua` (an embedded Lua 5.4 interpreter and an
 `sq_lua/` script workspace), `kit.opengl` (EGL context management and GLES 3.0),
 and `kit.termux` (Termux:API — battery, clipboard, notifications, dialogs,
 speech, location, sensors).

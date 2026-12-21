@@ -91,11 +91,13 @@ Two resources contributing the same workspace path is a conflict
 files distinct names — this is why the build-fragment convention is
 `kit_<name>.mk`.
 
-## Header-only is a gift
+## One module is enough
 
-`kit.terminal` adds one include path and nothing else, so a workspace using only
-it builds on a bare Termux with a compiler and make. If your kit can be
-header-only, make it header-only.
+A kit's surface is one C++ module (`import cli;`, `import lua;`): squared's
+code is C++23 with named modules, never headers (template audit, 2026-12-21).
+`kit.cli` adds one module and names the squared module it is built on
+(`uses = {"sq.text"}` in its `sq/build/kit_cli.lua`); the template's build adds
+that to the workspace's `app.uses`.
 
 ## Checklist
 

@@ -90,7 +90,7 @@ Run sqpg(const Scratch& scratch, const std::string& args, const fs::path& where 
 fs::path seed_workspace(const Scratch& scratch, const char* name) {
     const fs::path target = scratch.child(name);
     const Run run = sqpg(scratch, std::string{"new "} + name
-                                      + " -t template.terminal.cpp -k kit.terminal -o '" + target.string()
+                                      + " -t template.terminal.cpp -k kit.cli -o '" + target.string()
                                       + "'");
     CHECK(run.code == 0);
     return target;
@@ -173,7 +173,7 @@ void nested_workspaces_are_refused() {
     Scratch scratch("nested");
     const fs::path outer = seed_workspace(scratch, "outer");
 
-    const Run nested = sqpg(scratch, "new inner -t template.terminal.cpp -k kit.terminal -o '"
+    const Run nested = sqpg(scratch, "new inner -t template.terminal.cpp -k kit.cli -o '"
                                          + (outer / "inner").string() + "'");
     CHECK(nested.code != 0);
     CHECK(nested.contains("inside an existing workspace"));
@@ -181,7 +181,7 @@ void nested_workspaces_are_refused() {
 
     // Deeper nesting is caught too: the search walks every ancestor, not just
     // the parent.
-    const Run deep = sqpg(scratch, "new deep -t template.terminal.cpp -k kit.terminal -o '"
+    const Run deep = sqpg(scratch, "new deep -t template.terminal.cpp -k kit.cli -o '"
                                        + (outer / "sq_app" / "deep").string() + "'");
     CHECK(deep.code != 0);
     CHECK(deep.contains("inside an existing workspace"));
@@ -189,7 +189,7 @@ void nested_workspaces_are_refused() {
     // A sibling is fine. The check must refuse nesting, not refuse to
     // generate near an existing workspace.
     const std::string sibling = scratch.child("sibling").string();
-    CHECK(sqpg(scratch, "new sibling -t template.terminal.cpp -k kit.terminal -o '"
+    CHECK(sqpg(scratch, "new sibling -t template.terminal.cpp -k kit.cli -o '"
                             + sibling + "'").code == 0);
 }
 
@@ -204,7 +204,7 @@ void workspace_detection_uses_the_manifest() {
     fs::create_directories(kitdir / "SQ-INF");
     std::ofstream(kitdir / "SQ-INF" / "manifest.json")
         << R"({"format": "squared-cartridge", "format_version": 3, "kind": "kit", "id": "kit.x", "version": "0.1.0"})";
-    CHECK(sqpg(scratch, "new inkit -t template.terminal.cpp -k kit.terminal -o '"
+    CHECK(sqpg(scratch, "new inkit -t template.terminal.cpp -k kit.cli -o '"
                             + (kitdir / "inkit").string() + "'").code == 0);
 }
 

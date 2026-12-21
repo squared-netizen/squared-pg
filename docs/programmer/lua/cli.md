@@ -56,20 +56,20 @@ runs before a script is running.
 sqpg list
 
 # what would happen
-sqpg plan hello --template template.terminal.cpp --kit kit.terminal
+sqpg plan hello --template template.terminal.cpp --kit kit.cli
 
 # do it
-sqpg new hello --template template.terminal.cpp --kit kit.terminal
+sqpg new hello --template template.terminal.cpp --kit kit.cli
 cd hello && make && ./build/hello
 
 # with a Lua script workspace as well
-sqpg new hello --template template.terminal.cpp --kit kit.terminal --kit kit.lua
+sqpg new hello --template template.terminal.cpp --kit kit.cli --kit kit.lua
 
 # from a config file
 cat > project.lua <<'EOF'
 return {
   ["template"] = "template.terminal.cpp",
-  kits = { "kit.terminal", "kit.lua" },
+  kits = { "kit.cli", "kit.lua" },
   platforms = { "termux" },
   parameters = { description = "My terminal tool." },
 }
@@ -77,7 +77,7 @@ EOF
 sqpg new hello --config project.lua
 
 # for a script
-sqpg plan hello --template template.terminal.cpp --kit kit.terminal --json
+sqpg plan hello --template template.terminal.cpp --kit kit.cli --json
 ```
 
 ## Exit status
