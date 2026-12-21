@@ -169,7 +169,8 @@ Delivers: the end-to-end test and the code checks in Lua. Done when:
 `sqmake smoke` runs `tools/smoke.lua` and passes on both CI runners.
 
 - [x] `tools/smoke.lua`, the same checks as smoke.sh; kit.termux's JSON
-  test is a file of its own (`tools/smoke/termux_test.cpp`), not a heredoc.
+  test is a file of its own, not a heredoc (since moved beside the kit, in
+  squared's kits/kit.termux/test).
 - [x] `tools/clang_check.lua` (clang-format, clang-tidy; no Python) and
   `tools/lua_check.lua` (every `.lua` in lua/ and tools/ compiles).
   lua-check's StyLua, lua-language-server and tree-sitter checks are
