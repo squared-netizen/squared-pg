@@ -3,7 +3,10 @@
 --   sqmake          build/sqpg, build/sqcart3 (sqcart's CLI, which travels
 --                   with sqpg) and the engine's tests' programs
 --   sqmake test     the engine's tests
---   sqmake smoke    generate a project and build it, end to end (tools/smoke.sh)
+--   sqmake smoke    generate a project and build it, end to end (tools/smoke.lua)
+--   sqmake lint     the C++ laid out as .clang-format says, clang-tidy, the Lua
+--                   compiles (tools/clang_check.lua, tools/lua_check.lua)
+--   sqmake format   the C++ rewritten as .clang-format lays it out
 --   sqmake check-version   VERSION agrees with every copy (tools/version_check.lua)
 --   sqmake hygiene  Lua tools parse, manifests are JSON (tools/hygiene.lua)
 --   sqmake check    everything CI checks, here (tools/release.lua check)
@@ -89,8 +92,7 @@ verb("test", {needs = {sqpg, tests}, call = function()
   return failed == 0 and 0 or 1
 end})
 
-action{name = "smoke", needs = {sqpg}, desc = "generate a project and build it, end to end",
-       cmd = {"sh", "tools/smoke.sh"}}
+
 
 -- squared-pg's own tools (tools/*.lua), each one word.
 local lua_cmd = os.getenv("LUA") or "lua"
@@ -106,3 +108,9 @@ action{name = "bundle", needs = {sqpg}, desc = "a binary bundle for this compute
        cmd = {lua_cmd, "tools/release.lua", "bundle"}}
 action{name = "tag", needs = {sqpg, tests}, desc = "tag an up-to-date main and push it: the release starts",
        cmd = {lua_cmd, "tools/release.lua", "tag"}}
+action{name = "smoke", needs = {sqpg}, desc = "generate a project and build it, end to end",
+       cmd = {lua_cmd, "tools/smoke.lua"}}
+action{name = "lint", needs = {sqpg, tests}, desc = "clang-format, clang-tidy and the Lua, checked",
+       cmds = {{lua_cmd, "tools/lua_check.lua"}, {lua_cmd, "tools/clang_check.lua"}}}
+action{name = "format", desc = "the C++ rewritten as .clang-format lays it out",
+       cmd = {lua_cmd, "tools/clang_check.lua", "--fix"}}

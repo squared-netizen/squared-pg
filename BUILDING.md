@@ -22,7 +22,7 @@ beside sqpg as `sqcart`). `build.lua` is the only build, and sqmake builds it.
 | clang and libc++ 19+ | yes | C++23 with `import std;`: the engine reads cartridges through sq.cart (sqcart 3.0), whose modules sqcart/v3/build.lua builds; the std module comes from libc++'s own module sources. 23 is what sqterm and CI use. GCC cannot build it. |
 | sqmake | yes | the SDK's build (`pkg install sqmake` in sqterm; elsewhere its `tools/bootstrap.sh` makes one from source with a compiler and a shell) |
 | `lua` (5.4) | yes | for the tools in `tools/` (`pkg install lua`; sqterm ships it) |
-| `sh` | yes | for `tools/smoke.sh`, until it moves to Lua |
+| `sh` | yes | the tools run commands through it, as every program does |
 
 Nothing else. Lua (the library sqpg embeds), yyjson, SHA-256 and sq.cart (with zstd) are all vendored
 and built from source in the same pass. Name the compiler with

@@ -1,6 +1,6 @@
 # Plan: squared-pg's tools in Lua
 
-Status (2026-12-21): Sprints 1 and 2 done; Sprint 3 next.
+Status (2026-12-21): Sprints 1 to 3 done; Sprint 4 next.
 
 ## Vision
 
@@ -163,18 +163,19 @@ staging, source tarball and checksums call `tools/release.lua`, and
   source tarball on every pull request, so a release is never the first time.
 - [x] release.sh, release.fish, fish-lint.py removed; CI's fish job removed.
 
-### Sprint 3: smoke and lint
+### Sprint 3: smoke and lint (done)
 
 Delivers: the end-to-end test and the code checks in Lua. Done when:
 `sqmake smoke` runs `tools/smoke.lua` and passes on both CI runners.
 
-- [ ] `tools/smoke.lua`, the same checks as smoke.sh.
-- [ ] `tools/clang_check.lua` (clang-format, clang-tidy; no Python) and
-  `tools/lua_check.lua` (every `.lua` loads; `--full` runs the Lua tests).
+- [x] `tools/smoke.lua`, the same checks as smoke.sh; kit.termux's JSON
+  test is a file of its own (`tools/smoke/termux_test.cpp`), not a heredoc.
+- [x] `tools/clang_check.lua` (clang-format, clang-tidy; no Python) and
+  `tools/lua_check.lua` (every `.lua` in lua/ and tools/ compiles).
   lua-check's StyLua, lua-language-server and tree-sitter checks are
   dropped: none is in sqterm, and none is clang, neovim or Lua.
-- [ ] `sqmake lint` and `sqmake format`.
-- [ ] smoke.sh, clang-check.sh/.fish, lua-check.sh/.fish removed.
+- [x] `sqmake lint` and `sqmake format`.
+- [x] smoke.sh, clang-check.sh/.fish, lua-check.sh/.fish removed.
 
 ### Sprint 4: the rest
 

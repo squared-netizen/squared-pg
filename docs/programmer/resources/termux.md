@@ -110,7 +110,7 @@ optional rather than a plausible wrong value.
 one-field read.
 
 Malformed input is rejected outright rather than half-parsed. The parser is
-exercised by `tools/smoke.sh` against real termux-api response shapes,
+exercised by `tools/smoke.lua` (`sqmake smoke`) against real termux-api response shapes,
 including escapes, unicode, nulls, negative numbers and nested arrays.
 
 ## Platform
