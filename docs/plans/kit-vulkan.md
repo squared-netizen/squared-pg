@@ -1,6 +1,6 @@
 # Plan: kit.vulkan
 
-Status (2026-12-21): planned; four questions for Jesse below, then Sprint 0.
+Status (2026-12-21): planned; question 1 answered, three to go, then Sprint 0.
 
 ## Vision
 
@@ -165,6 +165,7 @@ half-moved:
    each kit with its own bring-up, as kit.opengl has today (two OpenGL
    bring-ups stay). I suggest the backends in squared: one bring-up per
    API, and swapping the kit swaps the API with the app unchanged.
+   **Jesse, 2026-12-21: "Backends in squared".**
 2. **Headers.** Take Khronos's Vulkan headers from AOSP into sqterm's
    sysroot, at the tag it already uses, as it takes EGL's and GLES's? I
    suggest yes.
