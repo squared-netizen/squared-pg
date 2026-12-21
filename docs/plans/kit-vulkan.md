@@ -1,6 +1,6 @@
 # Plan: kit.vulkan
 
-Status (2026-12-21): planned; questions 1 to 3 answered, one to go, then Sprint 0.
+Status (2026-12-21): planned; all four questions answered; Sprint 0 next.
 
 ## Vision
 
@@ -178,6 +178,9 @@ half-moved:
 4. **Version floor.** Vulkan 1.1 (every API 28 phone, matching the
    sysroot) or 1.3 (less code: dynamic rendering, no render passes; newer
    phones only). I suggest 1.1, with 1.3's path used when present.
+   **Jesse, 2026-12-21: "1.3 only".** So the backend uses dynamic
+   rendering and synchronization2 and has no render passes; a phone
+   without Vulkan 1.3 gets the gles backend (the kit says so at start).
 
 ## Sprints
 
@@ -206,7 +209,8 @@ way down for a renderer of its own. Waits on: question 1, Sprints 0 and 1. Done 
 clears the screen on the phone, survives pause, resume and rotation, and
 CI builds it.
 
-- [ ] `sq.graphics`' vulkan backend: context, swapchain with
+- [ ] `sq.graphics`' vulkan backend (Vulkan 1.3: dynamic rendering, no
+      render passes): context, swapchain with
       pre-rotation, frames in flight, sprites and textures, errors.
 - [ ] The raw way down: device, queues, swapchain image and command
       buffer of the frame, for sqgame's renderer.
