@@ -82,8 +82,10 @@ step "the generated project builds"
 # kit.cli builds on squared's sq.text, from the installed squared: here the
 # squared that sqpg carries, where `pkg install squared` puts it
 # ($PREFIX/share/squared/<version>/squared).
+# A copy, not a link: sqmake's glob, which finds the installed versions, does
+# not follow links.
 mkdir -p "$scratch/prefix/share/squared/0.0.0"
-ln -s "$root/resources/packages/package.squared-core/tree/squared" \
+cp -R "$root/resources/.squared/packages/package.squared-core/tree/squared" \
     "$scratch/prefix/share/squared/0.0.0/squared"
 PREFIX=$scratch/prefix
 export PREFIX
