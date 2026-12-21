@@ -94,11 +94,12 @@ would all conflict. One reformatting commit per repository, listed in a
 ### Sprint 4: generated code follows squared's rules
 
 Delivers: the code a new project starts with is the code squared asks for.
-Questions 2 to 4 answered; 4a waits on question 5. Repos: squared, squared-pg.
+Questions 2 to 5 answered. Repos: squared, squared-pg.
 
 - [x] template.term.edu.cpp's hello and kit.edu_cpp's lessons: `import std;`
       and `std::println` (D5).
-- [ ] kit.terminal: `sq::cli` (Sprint 4a) (D1, D2).
+- [ ] kit.terminal becomes kit.cli: module `cli`, namespace `sq::cli`
+      (Sprint 4a) (D1, D2).
 - [ ] kit.termux, kit.opengl: modules, each its own name (`termux`,
       `opengl`), as kit.lua's `lua` is (D4).
 - [ ] template.terminal.cpp: no owning raw pointer; modules (D3, D4).
@@ -154,16 +155,24 @@ hand. sqedit's pattern engine now lives in squared-core as `sq.text`
 - Goes: the `<regex>` facade (patterns replace it) and `FileHandle`
   (squared's `sq.files` is the one way to read and write files).
 
-**Question 5: where `sq::cli` lives.** squared's rule (developer
-guidelines 6) puts anything a second app needs into squared, and sqmake,
-sqpg, square, sqcart and sqdrive all read their own arguments.
-1. **squared-core, as the module `sq.cli`** (pick): `uses = {"sq.cli"}` in any
-   workspace and in squared's own tools; kit.terminal goes, and
-   template.terminal.cpp uses `sq.cli` as it comes.
-2. **kit.terminal, as its own module `cli`:** as Jesse chose in question 3,
-   built on squared's `sq.text`, so a project with it always needs squared.
+**Where it lives** (Jesse, question 5): kit.terminal is renamed **kit.cli**.
+Its module is `cli` (a kit's own name, question 4), its namespace
+`sq::cli` (question 3), in `sq_kit/cli/cli.cppm`. It is built on squared's
+`sq.text`, so a workspace with kit.cli builds on the installed squared: the
+kit's build file names `sq.text` in a new `uses` field, which the template's
+build adds to `app.uses` (Sprint 3's shared build reads it).
 
-Tasks, once question 5 is answered: the grammar and its tests (every quote
+**ANSI colour and clear codes** (Jesse, question 5), for programs that print
+line by line: the 8 and bright 8 colours, 256 colours and 24-bit colour for
+text and background; bold, dim, italic, underline, reverse; reset; clear the
+screen, clear the line, cursor home. As `constexpr` text, so `std::print`
+writes them with no allocation, and a `colour_enabled()` that is false when
+output is not a terminal or `NO_COLOR` is set and not empty, as
+[no-color.org](https://no-color.org/) asks. sq.tui keeps its own codes for
+the full screen, which it draws cell by cell; kit.cli's are for a line.
+
+Tasks: rename kit.terminal to kit.cli (template.terminal.cpp requires it,
+template.term.edu.cpp offers it); the colour and clear codes; the grammar and its tests (every quote
 and escape, every error column); the table and help; options; the console
 helpers moved over; template.terminal.cpp's `App` on it, as modules (D3, D4);
 a benchmark of a 200-command table looked up 1 million times, with the
@@ -223,4 +232,7 @@ line is its own sprint (3b), done in one reformatting commit per repository so
 4. **Kit and package names.** Answered, Jesse 2026-12-21: "Their own name".
    A package's module is its own name (`sqgame`); `sq.` is kept for what
    squared ships, which `uses` in build.lua reads as squared's modules.
-5. **Where `sq::cli` lives** (from 3 and 4, open): see Sprint 4a.
+5. **Where `sq::cli` lives.** Answered, Jesse 2026-12-21: "rename
+   kit.terminalnas kit cli. make sure it has ansi color and clear codes in
+   the module." It stays a kit, renamed kit.cli, with ANSI colour and clear
+   codes in its module. See Sprint 4a.
