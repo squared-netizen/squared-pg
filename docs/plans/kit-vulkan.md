@@ -1,12 +1,22 @@
 # Plan: kit.vulkan
 
-Status (2026-12-21): planned; four questions for Jesse below, then Sprint 1.
+Status (2026-12-21): planned; four questions for Jesse below, then Sprint 0.
 
 ## Vision
 
 Jesse, 2026-12-21, saying yes to kit.termux as a module:
 
 > yes. and add a kit.vulcan
+
+and, asked what the kit should be:
+
+> The reason i want to have a kiy vulcan is two fold. one i want to audit
+> squareds platform facade, opengl and vulcan should be relatively
+> interchangable. two sqgame will need a highly optimized custom renderer.
+
+So the kit serves two goals: squared's platform facade audited until
+OpenGL and Vulkan can stand behind it in turn, and a way for sqgame to
+drive the GPU itself, for a renderer of its own.
 
 Drafted from that and his rules, **for Jesse to confirm**: a Vulkan kit
 beside kit.opengl, for template.android.cpp, that brings Vulkan up on the
@@ -17,6 +27,27 @@ app. A module, `vulkan`, in squared's layout, with errors as values and
 no exceptions, built by clang alone. Spelled kit.vulkan, as the API is.
 
 ## Research
+
+**squared's platform facade today** (squared-core, read 2026-12-21):
+- `sq.graphics` is the facade: `Context` (create on a native window,
+  suspend and resume around Android's lost window, `set_native_window`,
+  clear, present, pixel size), `SpriteBatch`, `Texture`, text. Its
+  backend is chosen when the project is built, by squared's build setting
+  `graphics = "gles"` or `"null"` (`squared/build/squared.lua`); Android
+  defaults to gles. The backends' code is in `graphics/src/gles/` and
+  `graphics/src/null/`.
+- OpenGL shows through the facade in places: `buffer_age()` and
+  `set_damage()` are EGL's buffer-age and damage extensions, and the
+  comments speak of a context "made current", which Vulkan has no notion
+  of. `sq.console` draws with its own GLES renderer
+  (`console/src/gles/`), not through `sq.graphics`, and `sq.gles` is a
+  public module of raw GL wrappers.
+- There are two OpenGL bring-ups: `sq.graphics`' gles backend and
+  kit.opengl's own `sq::gl::Context`, each with its own EGL code.
+- What interchangeable needs: one bring-up per API, behind
+  `sq.graphics`; the GL-only parts named or moved behind the backend; and
+  a raw way down for a renderer of its own (`sq.gles` for GL, a Vulkan
+  equivalent), on the same window and lifecycle.
 
 **What kit.opengl does today** (squared `kits/kit.opengl`, a 324-line
 header, `sq::gl`): EGL bring-up on an `ANativeWindow` (config, context,
@@ -83,9 +114,16 @@ layer, which Jesse ruled is not third-party (Dec 20), but it is his call.
 - A clear and a triangle as the starter, with its shaders.
 - Frames in flight (two), so the CPU records while the GPU draws.
 
+- squared's facade audited: every OpenGL-only part of `sq.graphics` and
+  `sq.console` named, and moved behind the backend or kept as an
+  optional extension a backend may not have.
+- Vulkan as `sq.graphics`' third backend (`graphics = "vulkan"`), so an
+  app on `sq.graphics` runs on either API with no code changed.
+- A raw way down for sqgame's own renderer: the device, queues,
+  swapchain and frame of the same backend, so a custom renderer shares
+  the window, pause, resume and rotation handling.
+
 **Could**
-- sq.graphics' Vulkan backend, so sprites, text and the GUI draw through
-  Vulkan with no Vulkan code in the app (its own plan, in squared).
 - Linux desktop surface (for CI and sqgame's tools), through the same
   kit.
 
@@ -99,10 +137,12 @@ one call to bring it up; extensibility, raw Vulkan handles exposed.
 
 ## Questions for Jesse
 
-1. **What it is.** A bring-up kit like kit.opengl (the app draws with
-   Vulkan itself), a sq.graphics backend (squared draws, the app writes no
-   Vulkan), or the kit now and the backend later. I suggest the kit now
-   and the backend later.
+1. **Where the bring-up lives.** Each API's bring-up in squared, as a
+   backend of `sq.graphics` (gles, vulkan, null), with kit.opengl and
+   kit.vulkan only choosing the backend and opening the raw way down; or
+   each kit with its own bring-up, as kit.opengl has today (two OpenGL
+   bring-ups stay). I suggest the backends in squared: one bring-up per
+   API, and swapping the kit swaps the API with the app unchanged.
 2. **Headers.** Take Khronos's Vulkan headers from AOSP into sqterm's
    sysroot, at the tag it already uses, as it takes EGL's and GLES's? I
    suggest yes.
@@ -116,6 +156,14 @@ one call to bring it up; extensibility, raw Vulkan handles exposed.
 
 ## Sprints
 
+### Sprint 0: the facade audit (squared)
+
+Delivers: a report in squared's docs of every place `sq.graphics`,
+`sq.console`, `sq.gles` and the platform layer assume OpenGL, with what
+each becomes. Done when: each has a home, behind the backend, an
+optional extension, or the raw way down; and kit.opengl's own EGL code is
+on `sq.graphics`' gles backend.
+
 ### Sprint 1: Vulkan on the phone (sqterm)
 
 Delivers: an Android app builds against Vulkan with sqterm's toolchain.
@@ -126,16 +174,19 @@ Waits on: questions 2 and 3. Done when: a C++ file that includes
 - [ ] sysroot: Vulkan headers and a `libvulkan.so` stub at API 28.
 - [ ] llvm: the SPIR-V target, with its size cost in the PR.
 
-### Sprint 2: the kit (squared)
+### Sprint 2: the backend and the kit (squared)
 
-Delivers: `import vulkan;` brings Vulkan up and runs frames. Waits on:
-question 1, Sprint 1. Done when: template.android.cpp with kit.vulkan
+Delivers: `graphics = "vulkan"`, and kit.vulkan choosing it, with the raw
+way down for a renderer of its own. Waits on: question 1, Sprints 0 and 1. Done when: template.android.cpp with kit.vulkan
 clears the screen on the phone, survives pause, resume and rotation, and
 CI builds it.
 
-- [ ] `kits/kit.vulkan`: `sq_kit/vulkan/vulkan.cppm`, manifest
-      (`render.backend`, conflicts with kit.opengl), build file.
-- [ ] Context, swapchain with pre-rotation, frames in flight, errors.
+- [ ] `sq.graphics`' vulkan backend: context, swapchain with
+      pre-rotation, frames in flight, sprites and textures, errors.
+- [ ] The raw way down: device, queues, swapchain image and command
+      buffer of the frame, for sqgame's renderer.
+- [ ] `kits/kit.vulkan`: manifest (`render.backend`, conflicts with
+      kit.opengl), build file choosing the backend.
 - [ ] template.android.cpp's entry point picks the kit that is present.
 - [ ] A build check in `tools/test_templates.lua` and squared-pg's smoke
       test (generated and built, not run: CI has no phone).
