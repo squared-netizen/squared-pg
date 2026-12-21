@@ -27,7 +27,7 @@ and each page links to its counterpart.
 - [Manifest handling](resources/manifests.md) — schema divergence and how extension fields are read
 
 ### Teaching workspace
-- [template.term.edu.cpp](templates/template.term.edu.cpp.md) — the simplest template: one program and a self-explaining Makefile
+- [template.term.edu.cpp](templates/template.term.edu.cpp.md) — the simplest template: one program and a short build.lua
 - [kit.edu_cpp](kits/kit.edu_cpp.md) — optional C++ lessons for that template
 
 ### Kits

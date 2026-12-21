@@ -28,7 +28,7 @@ counterpart there.
 - [Manifest reference](resources/manifests.md)
 
 ### Teaching workspace
-- [template.term.edu.cpp](templates/template.term.edu.cpp.md) — the simplest template: one program and a self-explaining Makefile
+- [template.term.edu.cpp](templates/template.term.edu.cpp.md) — the simplest template: one program and a short build.lua
 - [kit.edu_cpp](kits/kit.edu_cpp.md) — optional C++ lessons for that template
 
 ### Kits

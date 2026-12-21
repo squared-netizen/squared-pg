@@ -66,8 +66,8 @@ reports C++23.
 Delivers: every comment, manifest and doc matches what the template does.
 No generated code changes. Repos: squared, squared-pg.
 
-- [ ] B1 to B6 in squared's templates.
-- [ ] B7, B8 in squared-pg's docs.
+- [x] B1 to B6 in squared's templates. squared #244
+- [x] B7, B8 in squared-pg's docs: the term.edu pages and the authoring guide (`programmer/resources/templates.md`) describe the sqmake templates.
 
 ### Sprint 3: one way to build
 
@@ -118,7 +118,7 @@ Delivers: CI builds what every template makes; the fixes reach sqterm.
    hello and kit.edu_cpp's lessons to `import std;` and `std::println`;
    template.terminal.cpp's `App` and the kits' headers to modules?
 3. **kit.terminal**: its namespace `sq::term` is squared-core's `sq.term`.
-   Rename it (to `sq::console`), and drop its `<regex>` helpers, which throw
+   Rename it (to `sq::cli`: `sq::console` is squared-core's Console too), and drop its `<regex>` helpers, which throw
    inside and which template.tui_tool.cpp forbids?
 4. **Kit and package names**: a package's module `sq.<name>` like
    `sq.tui`, or its own bare name as today (sqgame's is `sqgame`)?

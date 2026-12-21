@@ -6,59 +6,72 @@ of every path it produces.
 
 Start from [manifests](manifests.md) for the shared envelope.
 
+The quickest start is `sqpg new mine -t template.template`: a workspace whose
+`sqmake` packs a template cartridge and whose `sqmake install` puts it where
+sqpg and sqIDE's New screen find it.
+
 ## Layout
 
 ```text
-resources/templates/template.mine/
+templates/template.mine/
 ├── SQ-INF/manifest.json
 └── tree/
+    ├── build.lua              the user's: app = {name = ...}, then include(...)
+    ├── sq/build/app.lua       generated: the settings every template reads
+    ├── sq/build/template.lua  generated: this template's build
     ├── sq_app/src/main.cpp
-    ├── Makefile
-    └── mk/squared_generated.mk
+    ├── sq_app/modules/        the app's C++ modules
+    ├── test/                  one program per test/*.cpp
+    ├── AGENTS.md, README.md, .clang-format, .gitignore
+    └── docs/app.md
 ```
 
-## Template body
+squared's own templates are in squared's `templates/`; their audit and plan
+are [../../research/template-audit.md](../../research/template-audit.md) and
+[../../plans/templates.md](../../plans/templates.md).
+
+## The manifest
+
+`format` `squared-cartridge`, `format_version` 3, `kind` `template`; what sqpg
+reads is under `consumers.squared_pg`:
 
 ```json
-"template": {
-  "project_types": ["application"],
-  "platforms": ["termux", "linux", "desktop"],
-  "tree": "tree/",
-
-  "working_directory": "sq_app",
-  "processor": "substitute",
-
-  "layers": {
-    "application": ["sq_app"],
-    "framework":   ["sq_kit"],
-    "build":       ["Makefile", "mk"]
+"consumers": {
+  "squared_pg": {
+    "project_types": ["application"],
+    "platforms": ["termux", "linux"],
+    "working_directory": "sq_app",
+    "processor": "substitute",
+    "layers": {
+      "application": ["sq_app"],
+      "framework": [],
+      "platform": [],
+      "build": ["build.lua", "sq/build"],
+      "resource": []
+    },
+    "integration_areas": ["build.lua.fragments"],
+    "integration_arity": {"build.lua.fragments": "multi"},
+    "parameters": [
+      {"name": "project_name", "type": "identifier", "required": true},
+      {"name": "description", "type": "string", "required": false,
+       "default": "A terminal application."}
+    ],
+    "requires": {
+      "framework": ">=1.0.0 <2.0.0",
+      "packages": [],
+      "kits": {"required": [], "optional": []},
+      "engine": ">=0.1.0 <0.2.0",
+      "capabilities": ["capability.template.substitute@^1.0", "capability.project.plan@^1.0"]
+    },
+    "ownership": {
+      "generated": ["sq/build/template.lua", "sq/build/app.lua"],
+      "user": [],
+      "shared": [],
+      "default": "user"
+    }
   },
-
-  "integration_areas": ["app.include", "build.make.fragments"],
-  "integration_arity": {
-    "app.include": "multi",
-    "build.make.fragments": "multi"
-  },
-
-  "parameters": [
-    { "name": "project_name", "type": "identifier", "required": true },
-    { "name": "description",  "type": "string", "required": false,
-      "default": "A terminal application." }
-  ],
-
-  "requires": {
-    "framework": ">=1.0.0 <2.0.0",
-    "packages": [],
-    "kits": { "required": ["kit.terminal"], "optional": ["kit.lua"] }
-  },
-
-  "executable": ["run.sh"],
-
-  "ownership": {
-    "generated": ["mk/squared_generated.mk"],
-    "user": ["**"],
-    "shared": []
-  }
+  "square": {"roles": {"app": "sq_app", "build": "build", "assets": "sq_app/assets",
+                        "tests": "test", "docs": "docs"}}
 }
 ```
 
@@ -97,23 +110,30 @@ invalid parameters produce one error naming every offender.
 This is the pattern to copy:
 
 ```text
-Makefile                   seeded     — the user owns it, and includes:
-mk/squared_generated.mk    generated  — the generator owns it entirely
+build.lua               user       app = {name = "hello"}; include("sq/build/template.lua")
+sq/build/template.lua   generated  this template's build: flags, sources, verbs
+sq/build/app.lua        generated  the settings every template reads, the same file in each
 ```
 
-The generator gets a file it may rewrite freely; the user gets one it will never
-touch. That is the answer to "this file needs to be both user-edited and
+The generator gets files it may rewrite freely; the user gets one it never
+touches. That is the answer to "this file needs to be both user-edited and
 generator-maintained", and it is much safer than marker-comment regions.
+Copy `sq/build/app.lua` from a squared template unchanged: squared's
+`tools/test_templates.lua` checks every template carries the same one.
 
-If your generated fragment defines targets, set `.DEFAULT_GOAL` in the
-Makefile — make's default goal is the first target it *sees*, which would
-otherwise be one of yours.
+## Language
+
+Every template builds C++23 with libc++ and `import std;`, as squared does:
+`app.lua` defaults `std` to `c++23`, and the template passes
+`-stdlib=libc++` itself. Never leave the standard to the compiler: clang's
+own default is `gnu++17`.
 
 ## Checklist
 
 - [ ] `id` begins with `template.` and has two to eight segments
 - [ ] `working_directory` is declared and no `generated` path falls inside it
-- [ ] every path has an intended ownership class, and `user: ["**"]` is the base
+- [ ] every path has an intended ownership class (`default` covers the rest)
+- [ ] the build is C++23 with libc++, and `sq/build/app.lua` is squared's copy
 - [ ] `{{ }}` references only declared or built-in parameters
 - [ ] `requires.kits.required` lists the kits the tree assumes
 - [ ] `sqpg plan` shows what you expect
