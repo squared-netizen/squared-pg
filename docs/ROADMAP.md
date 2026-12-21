@@ -23,7 +23,10 @@ install → run, on a phone, with no Gradle and no Java.
 
 ## 0. Done since this was written
 
-- **Tooling ported to bash** (D-044). `release.sh`, `clang-check.sh`,
+- **Tooling moved to Lua** (D-083, 2026-12-21): `tools/*.lua`, run with
+  `lua`, the everyday ones as `sqmake` words (`sqmake check`, `sqmake tag`).
+  [docs/plans/tools-in-lua.md](plans/tools-in-lua.md).
+- **Tooling ported to bash** (D-044, since superseded by D-083). `release.sh`, `clang-check.sh`,
   `lua-check.sh`. The fish versions had two bugs that only appeared when run,
   and could not be run where they were written. The bash form is testable by
   whoever writes it, which is the whole point.
@@ -32,7 +35,7 @@ install → run, on a phone, with no Gradle and no Java.
 
 *Small, and everything else is easier afterwards.*
 
-- **Commit and tag.** `tools/release.fish tag`, then `publish`. CI drafts the
+- **Commit and tag.** `sqmake tag` (it pushes the tag when you say yes). CI drafts the
   release; nothing is public until the draft is published.
 - **Watch the first CI run.** macOS has never been tested — the executable-path
   lookup has a Darwin branch nobody has executed. CI will say.

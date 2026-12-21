@@ -6,6 +6,11 @@
 --   sqmake smoke    generate a project and build it, end to end (tools/smoke.sh)
 --   sqmake check-version   VERSION agrees with every copy (tools/version_check.lua)
 --   sqmake hygiene  Lua tools parse, manifests are JSON (tools/hygiene.lua)
+--   sqmake check    everything CI checks, here (tools/release.lua check)
+--   sqmake source   the release's source tarball, in dist/, built to prove it
+--   sqmake bundle   a binary bundle for this computer, in dist/
+--   sqmake tag      tag an up-to-date main with VERSION, then push it: the
+--                   release starts (tools/release.lua tag)
 --
 -- The tools are Lua, run by `lua` (sqterm's; CI's lua5.4), or $LUA.
 --   sqmake --debug  -O0 (build/debug); OPT=-O2 sqmake, a release's
@@ -93,3 +98,11 @@ action{name = "check-version", desc = "VERSION agrees with every copy of it",
        cmd = {lua_cmd, "tools/version_check.lua"}}
 action{name = "hygiene", desc = "Lua tools parse, manifests are JSON, no workspace committed",
        cmd = {lua_cmd, "tools/hygiene.lua"}}
+action{name = "check", needs = {sqpg, tests}, desc = "everything CI checks, here",
+       cmd = {lua_cmd, "tools/release.lua", "check"}}
+action{name = "source", desc = "the source tarball, in dist/, built offline to prove it",
+       cmd = {lua_cmd, "tools/release.lua", "source"}}
+action{name = "bundle", needs = {sqpg}, desc = "a binary bundle for this computer, in dist/",
+       cmd = {lua_cmd, "tools/release.lua", "bundle"}}
+action{name = "tag", needs = {sqpg, tests}, desc = "tag an up-to-date main and push it: the release starts",
+       cmd = {lua_cmd, "tools/release.lua", "tag"}}

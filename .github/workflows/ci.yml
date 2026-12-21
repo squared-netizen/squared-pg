@@ -69,6 +69,18 @@ jobs:
           ./build/sqpg list
           ./build/sqpg describe
 
+      # What a release makes, made here first (tools/release.lua).
+      - name: release bundle
+        run: lua5.4 tools/release.lua bundle
+        env:
+          TMPDIR: ${{ runner.temp }}
+
+      - name: release source tarball
+        if: matrix.runner == 'ubuntu-24.04'
+        run: lua5.4 tools/release.lua source
+        env:
+          TMPDIR: ${{ runner.temp }}
+
       - name: incremental rebuild after touching a source
         run: |
           touch engine/src/services/project_service.cpp
@@ -129,23 +141,7 @@ jobs:
           done
           exit $fail
 
-      # The tooling is bash now (D-043), which means CI can actually execute
-      # it. `check` runs the full build and test matrix itself, so hygiene runs
-      # only the parts that are cheap and self-contained.
       - name: release tooling runs
         run: |
-          tools/release.sh status
-          tools/release.sh --help >/dev/null
-        env:
-          TMPDIR: ${{ runner.temp }}
-
-      # fish is developer tooling (§1.7) and is the one language in the tree
-      # that nothing else exercises. Two real bugs shipped in release.fish
-      # because neither the author nor CI could run it: shadowing fish's
-      # read-only $version, and reading a top-level `set --local` from inside a
-      # function, which fish does not permit and does not warn about.
-      - name: install fish
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fish
-
-      - name: fish scripts parse and scope correctly
-        run: python3 tools/fish-lint.py
+          lua5.4 tools/release.lua status
+          lua5.4 tools/release.lua --help >/dev/null

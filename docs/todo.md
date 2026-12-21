@@ -9,9 +9,9 @@ matters. Nothing is listed done on the strength of having been written.
 
 ## Now
 
-- [ ] **Commit the working tree.** 54+ uncommitted changes. `release.sh tag`
+- [ ] **Commit the working tree.** 54+ uncommitted changes. `sqmake tag`
       refuses a dirty tree, so nothing else can proceed.
-- [ ] **Tag `v0.1.0-alpha.1`** — `tools/release.sh tag`, then `publish`.
+- [ ] **Tag `v0.1.0-alpha.1`** — `sqmake tag`.
 - [ ] **Watch the first CI run.** macOS has never been tested; the Darwin
       executable-path branch is written and unexecuted. Runner labels
       (`ubuntu-24.04-arm`, `macos-13`) may also need adjusting.
