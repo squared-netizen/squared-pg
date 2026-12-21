@@ -72,21 +72,29 @@ No generated code changes. Repos: squared, squared-pg.
 ### Sprint 3: one way to build
 
 Delivers: the five terminal templates build through one shared file; the
-cartridge templates through the same. Waits on: question 1 for the style
-files. Repos: squared, squared-pg. Done when: `tools/test_templates.lua`
+cartridge templates through the same. Waits on: the numbers in "squared's layout"
+for the style files. Repos: squared, squared-pg. Done when: `tools/test_templates.lua`
 checks the shared build file is identical everywhere, and every template
 builds as before (same flags, same outputs).
 
 - [ ] `sq/build/terminal.lua`, shared; each template's `template.lua` says
       only what is its own (C1, C2).
-- [ ] One `.clang-format`, `.clang-tidy`, `.gitignore` (C3, C4).
+- [ ] One `.clang-format` (squared's layout, above), `.clang-tidy`,
+      `.gitignore` in every template (C3, C4).
 - [ ] Manifests: one platform list, layer names (C5, C6).
 - [ ] template.template's cartridge on the shared files, tests in `test/` (C7).
+
+### Sprint 3b: squared's code in squared's layout
+
+Delivers: squared's own code laid out as its templates are. Waits on: the
+numbers in "squared's layout"; the other threads' open pull requests, which
+would all conflict. One reformatting commit per repository, listed in a
+`.git-blame-ignore-revs`.
 
 ### Sprint 4: generated code follows squared's rules
 
 Delivers: the code a new project starts with is the code squared asks for.
-Waits on: questions 2 to 4. Repos: squared, squared-pg.
+Waits on: questions 3 and 4 (question 2: "All of it"). Repos: squared, squared-pg.
 
 - [ ] kit.terminal: its own namespace, a module, no regex facade (D1, D2).
 - [ ] template.terminal.cpp: no owning raw pointer; modules (D3, D4).
@@ -109,14 +117,39 @@ Delivers: CI builds what every template makes; the fixes reach sqterm.
 - [ ] squared-pg pins the new squared; sqterm's recipe follows the release
       (E3). The release tag is Jesse's.
 
+## squared's layout
+
+Jesse's words (above) fix two rules; the rest is chosen for reading on a
+phone held upright. Proposed, for Jesse to confirm:
+
+| Rule | Proposed | Why |
+|---|---|---|
+| Braces | Allman: every `{` on its own line | Jesse |
+| Return type | on its own line above the name, in declarations and definitions | Jesse |
+| Line width | 60 columns | a phone held upright shows about 45 to 60 monospace columns at a readable size, less sqIDE's line numbers; 100 (squared today) wraps nearly every long line |
+| Indent | 4 spaces, no tabs | squared's today; 2 would save width but every existing file changes |
+| Arguments that do not fit | one per line, each indented once | reads top to bottom with no sideways scroll |
+| Binary operators in a broken line | at the start of the next line | the operator is the first thing seen on a narrow line |
+| Pointers and references | `char *p`, `T &x` | squared's today |
+| Short functions | none on one line, except empty ones | Allman puts the brace on its own line anyway |
+
+One `.clang-format` carries it, in squared (`.clang-format` at the root of the
+framework) and a copy in every template. Bringing squared's own code into
+line is its own sprint (3b), done in one reformatting commit per repository so
+`git blame` can skip it.
+
 ## Questions that change the design
 
-1. **One layout for every template's code**: Allman braces with the return
-   type on its own line (template.tui_tool.cpp's, and your snippet style),
-   squared's own CDDA layout, or keep each template's?
-2. **Starter code in modules and `import std;`**: template.term.edu.cpp's
-   hello and kit.edu_cpp's lessons to `import std;` and `std::println`;
-   template.terminal.cpp's `App` and the kits' headers to modules?
+1. **One layout for every template's code.** Answered, Jesse 2026-12-21:
+   "Squareds own. Allman with the return type on the line above the
+   identifier. And whatever format makes the most sense on a phone in
+   portrait view." So squared's layout is redefined, and every template takes
+   it; see "squared's layout" below. The numbers there are proposed, for
+   Jesse to confirm.
+2. **Starter code in modules and `import std;`.** Answered, Jesse
+   2026-12-21: "All of it". template.term.edu.cpp's hello, kit.edu_cpp's
+   lessons, template.terminal.cpp's `App` and the kits' headers all become
+   modules with `import std;` and `std::println` (Sprint 4).
 3. **kit.terminal**: its namespace `sq::term` is squared-core's `sq.term`.
    Rename it (to `sq::cli`: `sq::console` is squared-core's Console too), and drop its `<regex>` helpers, which throw
    inside and which template.tui_tool.cpp forbids?
