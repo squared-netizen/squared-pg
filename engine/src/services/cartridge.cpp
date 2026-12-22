@@ -17,10 +17,19 @@ namespace squared::pg::cart {
 
 namespace {
 
-[[nodiscard]] Error from(const sq::cart::Error& e) {
-    std::string message(e.message);
-    if (e.entry) message += " (" + *e.entry + ")";
+/// sq.cart's error, with what the engine asked about: sq.errors keeps
+/// only a code, so the cartridge or entry is named here.
+[[nodiscard]] Error from(const sq::cart::Error& e, std::string_view about) {
+    std::string message(e.what());
+    if (!about.empty()) message += " (" + std::string(about) + ")";
     return Error{std::move(message)};
+}
+
+/// sq.data's error in the manifest, with the byte it stopped at.
+[[nodiscard]] std::string json_error(const auto& e) {
+    std::string message(e.what());
+    if (e.at != 0) message += " at byte " + std::to_string(e.at);
+    return message;
 }
 
 /// `tree` as the format allows it (2.0 §5.1, kept): "." or a relative
@@ -70,16 +79,16 @@ Expected<Cartridge> Cartridge::open(const std::filesystem::path& location) {
     std::error_code ec;
     if (std::filesystem::is_directory(std::filesystem::symlink_status(location, ec))) {
         auto f = sq::cart::Folder::open(location);
-        if (!f) return std::unexpected(from(f.error()));
+        if (!f.has_value()) return std::unexpected(from(f.error(), location.string()));
         c.exploded_ = true;
         for (const sq::cart::Entry& e : f->entries()) c.entries_.push_back(EntryInfo{e.path, e.size, e.flags});
         c.impl_ = std::make_unique<Impl>(Impl{std::move(*f)});
         m = &std::get<sq::cart::Folder>(c.impl_->source).manifest();
     } else {
         auto a = sq::cart::Archive::open(location);
-        if (!a) return std::unexpected(from(a.error()));
+        if (!a.has_value()) return std::unexpected(from(a.error(), location.string()));
         auto live = a->entries();
-        if (!live) return std::unexpected(from(live.error()));
+        if (!live.has_value()) return std::unexpected(from(live.error(), location.string()));
         for (const sq::cart::Entry& e : *live) c.entries_.push_back(EntryInfo{e.path, e.size, e.flags});
         c.impl_ = std::make_unique<Impl>(Impl{std::move(*a)});
         m = &std::get<sq::cart::Archive>(c.impl_->source).manifest();
@@ -93,8 +102,8 @@ Expected<Cartridge> Cartridge::open(const std::filesystem::path& location) {
     out.kind_ = m->kind;
     out.json_ = m->json;
     auto parsed = sq::data::parse_json(m->json, {.ijson = true});
-    if (!parsed) return std::unexpected(Error{"SQ-INF/manifest.json: " + parsed.error.message});
-    const sq::data::JsonValue& json = parsed.value;
+    if (!parsed.has_value()) return std::unexpected(Error{"SQ-INF/manifest.json: " + json_error(parsed.error())});
+    const sq::data::JsonValue& json = *parsed;
     if (auto tree = string_member(json, "tree")) {
         if (!valid_tree(*tree)) return std::unexpected(Error{"SQ-INF/manifest.json: tree '" + *tree + "' is not \".\" or a folder path ending in '/'"});
         out.tree_ = *tree;
@@ -115,8 +124,8 @@ Expected<Cartridge> Cartridge::open(const std::filesystem::path& location) {
         if (object == nullptr) return std::unexpected(Error{"SQ-INF/manifest.json: consumers is not an object"});
         for (const auto& [name, section] : *object) {
             auto text = sq::data::write_json(section);
-            if (!text) return std::unexpected(Error{"SQ-INF/manifest.json: consumers." + name + ": " + text.error.message});
-            out.consumers_.emplace_back(name, std::move(text.text));
+            if (!text.has_value()) return std::unexpected(Error{"SQ-INF/manifest.json: consumers." + name + ": " + json_error(text.error())});
+            out.consumers_.emplace_back(name, std::move(*text));
         }
     }
     return c;
@@ -126,9 +135,9 @@ Expected<std::vector<std::byte>> Cartridge::read(std::string_view path) const {
     return std::visit(
         [&](const auto& source) -> Expected<std::vector<std::byte>> {
             auto e = source.find(path);
-            if (!e) return std::unexpected(from(e.error()));
+            if (!e.has_value()) return std::unexpected(from(e.error(), path));
             auto bytes = source.read(*e);
-            if (!bytes) return std::unexpected(from(bytes.error()));
+            if (!bytes.has_value()) return std::unexpected(from(bytes.error(), path));
             return std::move(*bytes);
         },
         impl_->source);
