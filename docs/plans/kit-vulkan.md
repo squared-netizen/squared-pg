@@ -1,7 +1,8 @@
 # Plan: kit.vulkan
 
 Status (2026-12-22): Sprint 0 done (squared #249, #250, #252); Sprint 1
-under way (sqterm #194).
+under way (sqterm #194); Sprint 2 at its first checkpoint (squared #256:
+the Context clears, presents, pauses and turns; it waits on a phone).
 
 ## Vision
 
@@ -222,17 +223,23 @@ way down for a renderer of its own. Waits on: question 1, Sprints 0 and 1. Done 
 clears the screen on the phone, survives pause, resume and rotation, and
 CI builds it.
 
-- [ ] `sq.graphics`' vulkan backend (Vulkan 1.3: dynamic rendering, no
-      render passes): context, swapchain with
-      pre-rotation, frames in flight, sprites and textures, errors.
+- [x] The first checkpoint: `sq.graphics`' vulkan backend's Context
+      (Vulkan 1.3: dynamic rendering, synchronization2), swapchain with
+      pre-rotation, two frames in flight, clears, present, pause, resume
+      and rotation. squared #256. The numbers from a phone go here.
+- [ ] Sprites and textures on Vulkan, errors (after the checkpoint).
 - [ ] The raw way down: device, queues, swapchain image and command
       buffer of the frame, for sqgame's renderer.
-- [ ] `kits/kit.vulkan`: manifest (`render.backend`, conflicts with
-      kit.opengl), build file choosing the backend.
+- [x] `kits/kit.vulkan`: manifest (`render.backend`, conflicts with
+      kit.opengl), build file choosing the backend. squared #256
+      (kit.vulkan 0.1.0)
 - [x] template.android.cpp's build takes the backend from the rendering
       kit (squared #252); its entry point names no graphics API.
 - [ ] A build check in `tools/test_templates.lua` and squared-pg's smoke
-      test (generated and built, not run: CI has no phone).
+      test (generated and built, not run: CI has no phone). So far: squared
+      CI compiles the backend (`SQUARED_GRAPHICS=vulkan sqmake`), and the
+      smoke test generates a kit.vulkan workspace and refuses it beside
+      kit.opengl; an Android build waits on sqterm #194's sysroot.
 
 ### Sprint 3: the starter and the docs
 

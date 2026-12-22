@@ -132,11 +132,12 @@ application that builds with sqmake and a compiler, in sqterm or on Linux)
 and `template.android.cpp` (a plain NDK workspace — NativeActivity, no Java,
 no Gradle, producing a signed APK on a phone).
 
-Four kits: `kit.cli` (a command line's words, commands, options, ANSI
+Five kits: `kit.cli` (a command line's words, commands, options, ANSI
 colour and clear codes, on squared's `sq.text`), `kit.lua` (an embedded Lua 5.4 interpreter and an
 `sq_lua/` script workspace), `kit.opengl` (draws with OpenGL ES 3.0: squared's gles backend, `sq.gles` for raw GL),
-and `kit.termux` (Termux:API — battery, clipboard, notifications, dialogs,
-speech, location, sensors).
+`kit.termux` (Termux:API — battery, clipboard, notifications, dialogs,
+speech, location, sensors), and `kit.vulkan` (squared's Vulkan 1.3 backend;
+early: it clears and presents, sprites come next).
 
 **Not yet.** Regeneration into an existing workspace, package and asset
 materialization, template composition, and enforcement of the sandboxed workflow
