@@ -45,6 +45,12 @@ local command = words[1] or "help"
 if command == "help" then print(sh.usage(arg[0])) os.exit(0) end
 
 local sqmake = os.getenv("SQMAKE") or "sqmake"
+
+--- sqmake run from `dir`, by cd rather than -C: the build file reads $PWD
+--- for where its source is (test_cli runs build/sqpg there), and -C
+--- leaves $PWD where the caller was. A source tarball unpacked elsewhere
+--- then tested the wrong tree's sqpg.
+local function sqmake_in(dir, env, ...) return {cwd = dir, env, sqmake, ...} end
 local lua = arg[-1] or "lua"
 local version = opts.version or (sh.slurp(root .. "/VERSION") or ""):match("^%s*(.-)%s*$")
 if version == "" then sh.die("no VERSION") end
@@ -93,19 +99,19 @@ local function check()
   sh.ok("offline build inputs complete")
   sh.step("build, test, smoke")
   local env = {"env", "TMPDIR=" .. tmpdir()}
-  must({env, sqmake, "-C", root}, "build failed")
-  must({env, sqmake, "-C", root, "test"}, "tests failed")
-  must({env, sqmake, "-C", root, "smoke"}, "smoke test failed")
+  must(sqmake_in(root, env), "build failed")
+  must(sqmake_in(root, env, "test"), "tests failed")
+  must(sqmake_in(root, env, "smoke"), "smoke test failed")
   sh.ok("build clean")
   sh.step("sqcart, on its own")
-  must({env, sqmake, "-C", root .. "/sqcart/v3", "test"}, "sqcart's tests failed")
+  must(sqmake_in(root .. "/sqcart/v3", env, "test"), "sqcart's tests failed")
   sh.ok("sqcart clean")
 end
 
 --- Builds an unpacked source tree, offline, with its tests.
 local function builds(dir)
   local env = {"env", "TMPDIR=" .. tmpdir()}
-  return sh.run{env, sqmake, "-C", dir} and sh.run{env, sqmake, "-C", dir, "test"}
+  return sh.run(sqmake_in(dir, env)) and sh.run(sqmake_in(dir, env, "test"))
 end
 
 --- The source tarball: this repository, sqcart/ and squared's four kinds,

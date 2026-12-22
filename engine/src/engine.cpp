@@ -50,7 +50,7 @@ std::string_view to_string(LifecycleState state) noexcept {
 // fails when the fallback and the file have drifted, because a stale fallback would report a version the
 // manifests then resolve against.
 #ifndef SQUARED_PG_VERSION
-#  define SQUARED_PG_VERSION "0.1.0-alpha.11"
+#  define SQUARED_PG_VERSION "0.1.0-alpha.12"
 #endif
 
 Version engine_version() noexcept {
