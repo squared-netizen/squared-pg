@@ -211,7 +211,14 @@ local function tag_release()
   must(git("fetch", "--quiet", "origin", "main", "--tags"), "could not fetch origin")
   local here, there = sh.read(git("rev-parse", "HEAD")), sh.read(git("rev-parse", "origin/main"))
   if here ~= there then sh.die("main is not origin's main (" .. here:sub(1, 7) .. " here, " .. there:sub(1, 7) .. " there): git pull") end
-  if (sh.read(git("status", "--porcelain")) or "") ~= "" then sh.die("uncommitted changes: commit or stash them first") end
+  local changes = sh.lines(git("status", "--porcelain"))
+  if #changes > 0 then
+    -- Name them: on a clone nobody edited, they are files a tool left that
+    -- .gitignore should cover.
+    for i = 1, math.min(#changes, 10) do sh.say("   %s", changes[i]) end
+    if #changes > 10 then sh.say("   ... and %d more (git status --short)", #changes - 10) end
+    sh.die("uncommitted changes: commit or stash them first")
+  end
   if sh.run(quiet(git("rev-parse", "-q", "--verify", "refs/tags/" .. tag))) then
     sh.die(tag .. " already exists here (git show " .. tag .. "); it points at "
       .. (sh.read(git("rev-parse", "--short", tag .. "^{commit}")) or "?"))
