@@ -5,8 +5,9 @@
 /out/
 /sqcart/build/
 
-# Release staging
+# Release staging, and release.lua's scratch when $TMPDIR is unset
 /dist/
+/.tmp/
 
 # Installer backups
 /.squared-pg-install-backup/
@@ -21,7 +22,10 @@ CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 
-# Editor / OS
+# Editor / OS (clangd's index and compile_commands.json, as nvim-sqide makes them)
+compile_commands.json
+/.cache/
+/.clangd/
 *.swp
 *~
 .DS_Store
