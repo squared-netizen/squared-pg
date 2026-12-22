@@ -109,9 +109,10 @@ Questions 2 to 5 answered. Repos: squared, squared-pg.
 - [x] kit.termux: the module `termux`, its test beside it (squared's
       `kits/kit.termux/test`, run by `tools/test_templates.lua` and by
       squared-pg's smoke test) (D4). squared #248
-- [ ] kit.opengl: the module `opengl`, as kit.lua's `lua` is (D4). Needs a
-      check that builds it against EGL and GLES headers; nothing builds it
-      on CI today.
+- [x] kit.opengl: no module of its own after all. It became thin (the
+      graphics facade audit's F8, Jesse's pick on 2026-12-22): it chooses
+      squared's gles backend, and `sq.gles` is its way down. squared #252
+      (kit.opengl 1.0.0).
 - [ ] template.terminal.cpp: no owning raw pointer; modules (D3, D4).
 - [ ] template.tui_tool.cpp: an error code, not a string (D6). Its
       `third_party/sqedit/peg.cppm` is a copy of `sqedit.peg`, which sqedit

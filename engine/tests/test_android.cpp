@@ -264,9 +264,9 @@ void platform_layer_is_seeded_not_generated() {
     CHECK(build != nullptr && build->string_or("ownership", "") == "seeded");
     CHECK(step_for(plan, "Makefile") == nullptr);
 
-    // The kit's header is the kit's.
-    const Value* header = step_for(plan, "sq_kit/include/opengl/gl.hpp");
-    CHECK(header != nullptr && header->string_or("origin", "") == "kit.opengl");
+    // kit.opengl 1.0.0 is thin: its build file chooses squared's gles
+    // backend, and it brings no header of its own (sq.gles is the way down).
+    CHECK(step_for(plan, "sq_kit/include/opengl/gl.hpp") == nullptr);
 
     (void)engine->shutdown();
 }
@@ -285,10 +285,10 @@ void builds_without_a_rendering_kit() {
     CHECK(!std::filesystem::exists(target / "sq_kit"));
     CHECK(!std::filesystem::exists(target / "sq" / "build" / "kit_opengl.lua"));
 
-    // No renderer probe: the framework's graphics Context always exists, and a
-    // project without a GLES kit gets the null backend, which draws nothing
-    // rather than failing to link. That is what lets a rendering kit be added
-    // later without editing code already written.
+    // No renderer probe: the framework's graphics Context always exists, and
+    // the backend behind it is chosen at link time (a rendering kit's choice,
+    // gles without one). That is what lets a rendering kit be added or
+    // swapped later without editing code already written.
     const std::string entry = read(target / "sq_android" / "entry.cpp");
     CHECK(entry.find("import sq.graphics;") != std::string::npos);
     CHECK(entry.find("__has_include(<opengl/gl.hpp>)") == std::string::npos);
