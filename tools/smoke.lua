@@ -236,6 +236,14 @@ if not entry:find("\nimport sq.graphics;", 1, true) and not entry:match("^import
 end
 if entry:find("__has_include(<opengl/gl.hpp>)", 1, true) then fail("the stale __has_include renderer guard is back") end
 
+step("an android workspace with kit.vulkan")
+if not pg_quiet("new", "vk", "--template", "template.android.cpp", "--kit", "kit.vulkan", "--platform", "android",
+  "--param", "package_name=com.example.vk") then fail("generate with kit.vulkan") end
+if not has("vk/sq/build/kit_vulkan.lua", 'graphics = "vulkan"') then fail("kit.vulkan does not choose vulkan") end
+if sh.exists(at("vk/sq/build/kit_opengl.lua")) then fail("kit.opengl's build file came with kit.vulkan") end
+if pg_quiet("plan", "both", "--template", "template.android.cpp", "--kit", "kit.opengl", "--kit", "kit.vulkan",
+  "--platform", "android", "--param", "package_name=com.example.both") then fail("kit.opengl and kit.vulkan were both accepted") end
+
 step("two renderers on a single-arity area are refused")
 if pg_quiet("plan", "clash", "--template", "template.android.cpp", "--kit", "kit.opengl", "--kit", "kit.opengl",
   "--platform", "android", "--param", "package_name=com.example.clash") then fail("render.backend accepted two contributors") end
