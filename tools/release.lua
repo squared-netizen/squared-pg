@@ -212,6 +212,12 @@ local function tag_release()
   local here, there = sh.read(git("rev-parse", "HEAD")), sh.read(git("rev-parse", "origin/main"))
   if here ~= there then sh.die("main is not origin's main (" .. here:sub(1, 7) .. " here, " .. there:sub(1, 7) .. " there): git pull") end
   local changes = sh.lines(git("status", "--porcelain"))
+  if #changes > 0 and #sh.lines(git("-c", "core.fileMode=false", "status", "--porcelain")) == 0 then
+    -- Every file reads as executable on some phone storage, so git sees a
+    -- mode change on each one that is not: no content has changed.
+    sh.die("only file modes differ (this storage marks every file executable): "
+      .. "git config core.fileMode false, then sqmake tag again")
+  end
   if #changes > 0 then
     -- Name them: on a clone nobody edited, they are files a tool left that
     -- .gitignore should cover.
