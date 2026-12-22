@@ -134,7 +134,7 @@ no Gradle, producing a signed APK on a phone).
 
 Four kits: `kit.cli` (a command line's words, commands, options, ANSI
 colour and clear codes, on squared's `sq.text`), `kit.lua` (an embedded Lua 5.4 interpreter and an
-`sq_lua/` script workspace), `kit.opengl` (EGL context management and GLES 3.0),
+`sq_lua/` script workspace), `kit.opengl` (draws with OpenGL ES 3.0: squared's gles backend, `sq.gles` for raw GL),
 and `kit.termux` (Termux:API — battery, clipboard, notifications, dialogs,
 speech, location, sensors).
 

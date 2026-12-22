@@ -191,10 +191,14 @@ if not pg("new", "droid", "--template", "template.android.cpp", "--kit", "kit.op
 require_files("droid", {"build.lua", "sq/build/template.lua", "sq/build/kit_opengl.lua", "sq_app/src/main.cpp",
   "sq_android/entry.cpp", "sq_android/AndroidManifest.xml", "sq_android/res/values/strings.xml",
   "sq_android/res/drawable/ic_launcher_foreground.xml", "sq_android/res/mipmap-anydpi-v26/ic_launcher.xml",
-  "sq_android/res/mipmap-hdpi/ic_launcher.png", "sq_kit/include/opengl/gl.hpp", "SQ-INF/manifest.json",
+  "sq_android/res/mipmap-hdpi/ic_launcher.png", "SQ-INF/manifest.json",
   "SQ-INF/files.json"})
 local droid_left = any_file({"droid/sq_app", "droid/sq_android/entry.cpp", "droid/build.lua", "droid/sq"}, placeholder)
 if droid_left then fail("unsubstituted placeholder in the android workspace: " .. droid_left) end
+-- kit.opengl 1.0.0 is thin: it chooses squared's gles backend and brings
+-- no header of its own.
+if sh.exists(at("droid/sq_kit/include/opengl/gl.hpp")) then fail("kit.opengl still writes sq::gl's header") end
+if not has("droid/sq/build/kit_opengl.lua", 'graphics = "gles"') then fail("kit.opengl does not choose gles") end
 if not has("droid/sq_android/AndroidManifest.xml", 'package="com.example.droid"') then fail("package name did not substitute") end
 -- app_label's default_from is project_name, an engine built-in: declared
 -- defaults are applied after the built-ins.

@@ -1,6 +1,7 @@
 # Plan: kit.vulkan
 
-Status (2026-12-21): planned; all four questions answered; Sprint 0 next.
+Status (2026-12-22): Sprint 0 done (squared #249, #250, #252); Sprint 1
+under way (sqterm #194).
 
 ## Vision
 
@@ -192,6 +193,14 @@ each becomes. Done when: each has a home, behind the backend, an
 optional extension, or the raw way down; and kit.opengl's own EGL code is
 on `sq.graphics`' gles backend.
 
+- [x] The audit: `docs/design/research/graphics-facade.md`, findings F1 to
+      F10. squared #249
+- [x] Words (F3, F6), and the console on `SpriteBatch` (F5): it draws on
+      every backend, in a 128-sprite batch (16 KB, as before). squared #250
+- [x] kit.opengl thin (F8): its build file says `graphics = "gles"`, the
+      template reads kits before squared to take the backend, and two kits
+      that choose differently are refused. kit.opengl 1.0.0. squared #252
+
 ### Sprint 1: Vulkan on the phone (sqterm)
 
 Delivers: an Android app builds against Vulkan with sqterm's toolchain.
@@ -199,8 +208,12 @@ Waits on: questions 2 and 3. Done when: a C++ file that includes
 `vulkan/vulkan.h` and links `-lvulkan` builds with the sysroot, and
 (question 3) clang turns a shader into SPIR-V.
 
-- [ ] sysroot: Vulkan headers and a `libvulkan.so` stub at API 28.
-- [ ] llvm: the SPIR-V target, with its size cost in the PR.
+- [ ] sysroot: Vulkan headers and a `libvulkan.so` stub at API 28. At API
+      28 the stub has 1.1's entry points; the backend reaches 1.3's
+      through `vkGetDeviceProcAddr`. sqterm #194
+- [ ] llvm: the SPIR-V target, with its size cost in the PR. sqterm #194
+      checks that clang 23 compiles a compute shader to SPIR-V and reports
+      the vertex and pixel stages.
 
 ### Sprint 2: the backend and the kit (squared)
 
@@ -216,7 +229,8 @@ CI builds it.
       buffer of the frame, for sqgame's renderer.
 - [ ] `kits/kit.vulkan`: manifest (`render.backend`, conflicts with
       kit.opengl), build file choosing the backend.
-- [ ] template.android.cpp's entry point picks the kit that is present.
+- [x] template.android.cpp's build takes the backend from the rendering
+      kit (squared #252); its entry point names no graphics API.
 - [ ] A build check in `tools/test_templates.lua` and squared-pg's smoke
       test (generated and built, not run: CI has no phone).
 

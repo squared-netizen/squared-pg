@@ -49,37 +49,36 @@ another template with a different platform layer.
 
 It is easy to lose one include at a time. Worth checking as you add code.
 
-## Rendering is optional and swappable
+## Rendering is swappable
 
-The template requires **no** rendering kit. `sq_android/entry.cpp` and
-`sq_app/src/app.cpp` both guard their include with `__has_include`, so the
-project builds and runs with none — a black window and a log line saying so.
+Your code draws through squared's `sq.graphics` (the Stage, sprite
+batches, textures), never through GL or EGL. `sq_android/entry.cpp` names
+no graphics API: a rendering kit chooses squared's backend when the
+framework is linked, and with no rendering kit the template uses gles.
 
-That is what makes `kit.opengl` and a future `kit.sfml` alternatives rather
-than one being baked in. They both claim the `render.backend` integration area,
-which has arity `single`, so selecting two is refused before anything is
-written.
+Rendering kits claim the `render.backend` integration area, which has
+arity `single`, so selecting two is refused before anything is written,
+and the template's build refuses two kit build files that choose
+different backends.
 
 ### `kit.opengl`
 
-`<squared/kit/gl.hpp>` gives you `sq::gl`:
-
-| | |
-|---|---|
-| `Context` | EGL display, config, surface and context, bound to one window |
-| `Color`, `clear`, `viewport` | immediate operations |
-| `Result` | failures as values — a lost surface is ordinary, not exceptional |
-| `error_string`, `check_errors` | GL errors are sticky; something has to ask |
+Version 1.0.0 is thin: its `sq/build/kit_opengl.lua` says
+`graphics = "gles"`, so `sq.graphics` draws with OpenGL ES 3.0, and
+`import sq.gles;` is the way down for a renderer of your own. Its old
+`sq::gl` header (a second EGL setup beside squared's) is gone; a project
+that used it moves to `sq.graphics`, or to `sq.gles` for raw GL.
 
 GLES **3.0**, GLSL ES 3.00 (`#version 300 es`). Fragment shaders need explicit
 precision qualifiers — the first thing that catches people coming from desktop
 GLSL.
 
-`Context::present()` returns false when the surface is lost, which happens
-every time the app is backgrounded. Stop drawing and wait for a new window;
-ignoring it spins, rendering into nothing.
+`sq::graphics::Context::present()` returns false when the surface is lost,
+which happens every time the app is backgrounded. Stop drawing and wait for
+a new window; ignoring it spins, rendering into nothing.
 
-Shaders, buffers and textures are not in this release.
+kit.vulkan, the other rendering kit, is planned in
+`docs/plans/kit-vulkan.md`.
 
 ## SDK levels are build settings
 
