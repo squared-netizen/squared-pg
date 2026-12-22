@@ -100,6 +100,7 @@ build/test_*               the engine test suite
 ## Releasing
 
 ```sh
+lua tools/bootstrap.lua   # once in a fresh clone: sqcart/ and resources/.squared at their pins
 sqmake check     # everything CI checks, here
 sqmake tag       # tag an up-to-date main with VERSION; pushes when you say yes
 ```
