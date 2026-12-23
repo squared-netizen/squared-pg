@@ -2,7 +2,9 @@
 
 Status (2026-12-22): Sprint 0 done (squared #249, #250, #252); Sprint 1
 under way (sqterm #194); Sprint 2 at its first checkpoint (squared #256:
-the Context clears, presents, pauses and turns; it waits on a phone).
+the Context clears, presents, pauses and turns; the phone check passed
+2026-12-22). Sprites, textures and the way down are planned in squared's
+`docs/plans/vulkan-drawing.md`.
 
 ## Vision
 
@@ -228,8 +230,11 @@ CI builds it.
       pre-rotation, two frames in flight, clears, present, pause, resume
       and rotation. squared #256. The numbers from a phone go here.
 - [ ] Sprites and textures on Vulkan, errors (after the checkpoint).
+      Planned in squared's `docs/plans/vulkan-drawing.md` (Sprints 1 to
+      3), with render targets and a texture view widget.
 - [ ] The raw way down: device, queues, swapchain image and command
-      buffer of the frame, for sqgame's renderer.
+      buffer of the frame, for sqgame's renderer. squared's
+      `docs/plans/vulkan-drawing.md`, Sprint 4.
 - [x] `kits/kit.vulkan`: manifest (`render.backend`, conflicts with
       kit.opengl), build file choosing the backend. squared #256
       (kit.vulkan 0.1.0)
