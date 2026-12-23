@@ -183,8 +183,11 @@ half-moved:
    sysroot) or 1.3 (less code: dynamic rendering, no render passes; newer
    phones only). I suggest 1.1, with 1.3's path used when present.
    **Jesse, 2026-12-21: "1.3 only".** So the backend uses dynamic
-   rendering and synchronization2 and has no render passes; a phone
-   without Vulkan 1.3 gets the gles backend (the kit says so at start).
+   rendering and synchronization2 and has no render passes. A kit.vulkan
+   app builds only the vulkan backend, so a phone without Vulkan 1.3 shows
+   no screen and says why in the log; older phones get a kit.opengl build.
+   **Jesse, 2026-12-23: "One backend per build"** (squared's
+   `docs/plans/vulkan-drawing.md`, question 3).
 
 ## Sprints
 
