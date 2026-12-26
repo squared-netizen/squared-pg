@@ -159,7 +159,10 @@ half-moved:
   headers and clang's shaders work on the phone?), and after the backend
   clears the screen and survives pause and rotation (how much code did it
   take, and is it slower or larger than gles?). The numbers go in the
-  pull request.
+  pull request. 2026-12-26, widgets drawn on both backends: the Vulkan
+  check app's APK is the same size as the OpenGL one's (2.3 MB) and used
+  5.5 MB less PSS on Jesse's phone (46.1 against 51.6 MB, debug builds);
+  the table is under Sprint 3 in squared's `docs/plans/vulkan-drawing.md`.
 
 ## Questions for Jesse
 
