@@ -273,6 +273,8 @@ void metadata_and_provenance() {
     const Value manifest = read_json(target / "SQ-INF" / "manifest.json");
     CHECK_EQ(std::string{manifest.string_or("kind", "")}, "workspace");
     CHECK_EQ(std::string{manifest.string_or("title", "")}, "hello");
+    CHECK_EQ(std::string{manifest.string_or("version", "")}, "0.1.0");
+    CHECK_EQ(std::string{manifest.string_or("stage", "")}, "prototype");
     const Value* made_from = manifest.find("consumers")->find("square")->find("made_from");
     CHECK(made_from != nullptr);
     CHECK(std::string{made_from->string_or("template", "")}.rfind("template.terminal.cpp@", 0) == 0);

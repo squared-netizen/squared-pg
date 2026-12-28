@@ -667,3 +667,17 @@ Rejected: keeping bash with a Lua copy (two copies drift: D-044's lesson);
 fish (Jesse no longer uses it); Python (not in sqterm).
 
 Plan: [docs/plans/tools-in-lua.md](../../plans/tools-in-lua.md).
+
+---
+
+## D-084 — A new workspace starts at stage `prototype`
+
+[[2.7 Project generation model]]
+
+A workspace's `SQ-INF/manifest.json` now carries `"stage": "prototype"` beside
+`"version": "0.1.0"`. The stage is the developer's own scale (prototype,
+pre-alpha, alpha, beta, release) and means only what they say it means.
+`square version stage` changes it, and squared's build puts it in every
+build's version line and in Android's versionName (squared's
+`docs/plans/versions.md`). The generator writes the first step of the scale so
+a new workspace says where it stands from its first build.

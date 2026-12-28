@@ -137,6 +137,10 @@ Value MetadataService::workspace_manifest(const GenerationPlan& plan, const Valu
     manifest.set("kind", "workspace");
     manifest.set("id", workspace_id(plan));
     manifest.set("version", "0.1.0");
+    // The developer's own scale (prototype, pre-alpha, alpha, beta, release):
+    // a new workspace starts at the first; `square version stage` moves it,
+    // and squared's build stamps it (squared docs/plans/versions.md, D-084).
+    manifest.set("stage", "prototype");
     manifest.set("title", plan.project_name);
     manifest.set("consumers", consumers);
     return manifest;
