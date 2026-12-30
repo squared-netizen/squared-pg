@@ -189,11 +189,11 @@ step("generate an android workspace")
 if not pg("new", "droid", "--template", "template.android.cpp", "--kit", "kit.opengl", "--platform", "android",
   "--param", "package_name=com.example.droid") then fail("generate droid") end
 require_files("droid", {"build.lua", "sq/build/template.lua", "sq/build/kit_opengl.lua", "sq_app/src/main.cpp",
-  "sq_android/entry.cpp", "sq_android/AndroidManifest.xml", "sq_android/res/values/strings.xml",
+  "sq/build/app.lua", "sq_android/AndroidManifest.xml", "sq_android/res/values/strings.xml",
   "sq_android/res/drawable/ic_launcher_foreground.xml", "sq_android/res/mipmap-anydpi-v26/ic_launcher.xml",
   "sq_android/res/mipmap-hdpi/ic_launcher.png", "SQ-INF/manifest.json",
   "SQ-INF/files.json"})
-local droid_left = any_file({"droid/sq_app", "droid/sq_android/entry.cpp", "droid/build.lua", "droid/sq"}, placeholder)
+local droid_left = any_file({"droid/sq_app", "droid/build.lua", "droid/sq"}, placeholder)
 if droid_left then fail("unsubstituted placeholder in the android workspace: " .. droid_left) end
 -- kit.opengl 1.0.0 is thin: it chooses squared's gles backend and brings
 -- no header of its own.
@@ -213,7 +213,7 @@ if not sh.run{"cmp", "-s", at("droid/sq_android/res/mipmap-hdpi/ic_launcher.png"
   fail("the launcher icon was altered in transit")
 end
 
-step("the platform layer is the user's")
+step("what is in sq_app and sq_android is the user's")
 local plan_text = sh.read{sqpg, "plan", "droid2", "--template", "template.android.cpp", "--kit", "kit.opengl",
   "--platform", "android", "--param", "package_name=com.example.droid", "--json", cwd = scratch}
 local plan = plan_text and json.decode(plan_text)
@@ -230,11 +230,14 @@ if not pg_quiet("new", "bare", "--template", "template.android.cpp", "--platform
   "--param", "package_name=com.example.bare") then fail("generate without a kit") end
 if sh.exists(at("bare/sq_kit")) then fail("sq_kit present without a rendering kit") end
 if sh.exists(at("bare/sq/build/kit_opengl.lua")) then fail("kit build file present without the kit") end
-local entry = sh.slurp(at("bare/sq_android/entry.cpp")) or ""
-if not entry:find("\nimport sq.graphics;", 1, true) and not entry:match("^import sq%.graphics;") then
+-- How the app meets Android is squared's (1.76.0): no copy is seeded, and the
+-- build takes squared's android/app/, which knows no renderer by name.
+if sh.exists(at("bare/sq_android/entry.cpp")) then fail("the platform layer is seeded again: it is squared's") end
+if not has("bare/sq/build/template.lua", '/android/app/*.cpp') then fail("the build does not take squared's platform layer") end
+local layer = sh.slurp(root .. "/resources/.squared/packages/package.squared-core/tree/squared/android/app/entry.cpp") or ""
+if not layer:find("\nimport sq.graphics;", 1, true) and not layer:match("^import sq%.graphics;") then
   fail("the platform layer does not use the renderer-agnostic context")
 end
-if entry:find("__has_include(<opengl/gl.hpp>)", 1, true) then fail("the stale __has_include renderer guard is back") end
 
 step("an android workspace with kit.vulkan")
 if not pg_quiet("new", "vk", "--template", "template.android.cpp", "--kit", "kit.vulkan", "--platform", "android",
