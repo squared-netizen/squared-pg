@@ -280,18 +280,19 @@ void builds_without_a_rendering_kit() {
     // and a future kit.sfml alternatives rather than one being baked in.
     CHECK(engine->execute("project.generate", request(target.string(), false)).succeeded());
 
-    CHECK(std::filesystem::exists(target / "sq_android" / "entry.cpp"));
+    // How the app meets Android is squared's (1.76.0, its android/app/): no
+    // copy of it is seeded, and the build compiles squared's.
+    CHECK(!std::filesystem::exists(target / "sq_android" / "entry.cpp"));
     CHECK(std::filesystem::exists(target / "build.lua"));
     CHECK(!std::filesystem::exists(target / "sq_kit"));
     CHECK(!std::filesystem::exists(target / "sq" / "build" / "kit_opengl.lua"));
 
-    // No renderer probe: the framework's graphics Context always exists, and
-    // the backend behind it is chosen at link time (a rendering kit's choice,
-    // gles without one). That is what lets a rendering kit be added or
-    // swapped later without editing code already written.
-    const std::string entry = read(target / "sq_android" / "entry.cpp");
-    CHECK(entry.find("import sq.graphics;") != std::string::npos);
-    CHECK(entry.find("__has_include(<opengl/gl.hpp>)") == std::string::npos);
+    // No renderer named: squared's platform layer uses its graphics Context,
+    // and the backend behind it is chosen at link time (a rendering kit's
+    // choice, gles without one). That is what lets a rendering kit be added
+    // or swapped later without editing code already written.
+    const std::string build = read(target / "sq" / "build" / "template.lua");
+    CHECK(build.find("/android/app/*.cpp") != std::string::npos);
 
     (void)engine->shutdown();
 }
